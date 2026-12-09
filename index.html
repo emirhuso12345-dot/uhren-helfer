@@ -49,17 +49,25 @@
         <img src="./logo-round.png" alt="Die Schatzjäger Logo" />
         <div>
           <div class="brand-title">Die Schatzjäger</div>
-          <div class="brand-sub">Flohmarkt-App &bull; Uhren</div>
+          <div class="brand-sub" id="uiAppSub">Flohmarkt-App &bull; Uhren</div>
         </div>
       </div>
       <div class="controls">
+        <select id="uiLangSelect" class="ctrl-btn" style="padding:0 4px;font-size:0.78rem;" onchange="applyAppLanguage(this.value)" title="Sprache / Dil">
+          <option value="de">🇩🇪 DE</option>
+          <option value="tr">🇹🇷 TR</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="ro">🇷🇴 RO</option>
+          <option value="pl">🇵🇱 PL</option>
+          <option value="ru">🇷🇺 RU</option>
+        </select>
         <button class="ctrl-btn" onclick="changeFont(-0.1)" title="Schrift kleiner">A-</button>
         <button class="ctrl-btn" onclick="changeFont(0.1)" title="Schrift größer">A+</button>
         <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()" title="Hell/Dunkel für Sonne">☀️</button>
       </div>
     </header>
 
-    <div class="offline-bar">✓ Kostenlose App &bull; 100 % Offline auf jedem Flohmarkt</div>
+    <div class="offline-bar" id="uiOfflineBar">✓ Kostenlose App &bull; 100 % Offline auf jedem Flohmarkt</div>
 
     <!-- APP INSTALLIEREN BANNER (ANDROID 1-KLICK + IPHONE ANLEITUNG) -->
     <div id="installBar" style="display:block;background:#103321;border-bottom:2px solid #22C55E;padding:10px 14px;text-align:center;">
@@ -80,15 +88,15 @@
         <div class="app-info-head">
           <img src="./logo-round.png" alt="Die Schatzjäger" />
           <div>
-            <div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:var(--gold);line-height:1.2;">
+            <div id="uiWelcomeTitle" style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:var(--gold);line-height:1.2;">
               Willkommen bei „Die Schatzjäger“
             </div>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">
+            <div id="uiWelcomeSub" style="font-size:0.8rem;color:var(--muted);margin-top:2px;">
               Deine offizielle Flohmarkt- &amp; Experten-App
             </div>
           </div>
         </div>
-        <p style="font-size:0.86rem;margin:0 0 6px 0;">
+        <p id="uiWelcomeDesc" style="font-size:0.86rem;margin:0 0 6px 0;">
           Diese App ist dein <strong>praktischer Begleiter direkt am Flohmarkt-Stand</strong> — einfach, übersichtlich und mit großer Schrift entwickelt:
         </p>
         <ul class="app-info-list">
@@ -135,75 +143,83 @@
         Nutze die <strong>4x Kamera-Lupe</strong> &amp; die Vorschau komplett kostenlos — oder schalte das gesamte Experten-Paket einmalig frei.
       </p>
 
+      <button class="menu-btn hero-cam" onclick="showScreen('screenVoice')">
+        <span class="menu-icon">🗣️</span>
+        <span>
+          <span class="menu-title"><span id="uiMVoiceTitle">Sprach-Übersetzer (Live)</span> <span class="tag-free">8 SPRACHEN</span></span>
+          <span class="menu-desc" id="uiMVoiceDesc">Sprich in deiner Sprache → App spricht es laut für Käufer/Verkäufer in 8 Sprachen!</span>
+        </span>
+      </button>
+
       <button class="menu-btn hero-cam" onclick="openCameraScreen()">
         <span class="menu-icon">📷</span>
         <span>
-          <span class="menu-title">Kamera-Lupe &amp; Uhren-Scanner <span class="tag-free">GRATIS</span></span>
-          <span class="menu-desc">4x Digital-Lupe, Foto einfrieren &amp; sofort Marken- &amp; Gewinn-Check</span>
+          <span class="menu-title"><span id="uiMCamTitle">Kamera-Lupe &amp; Uhren-Scanner</span> <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc" id="uiMCamDesc">4x Digital-Lupe, Foto einfrieren &amp; sofort Marken- &amp; Gewinn-Check</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenBrands')">
         <span class="menu-icon">🔍</span>
         <span>
-          <span class="menu-title">Marken-Check (35+ Marken) <span class="tag-pro" id="badgeBrands">3 GRATIS</span></span>
-          <span class="menu-desc">Marke eintippen → Kaufziel, eBay-„Verkauft“-Wert &amp; Fälschungs-Tricks</span>
+          <span class="menu-title"><span id="uiMBrandsTitle">Marken-Check (35+ Marken)</span> <span class="tag-pro" id="badgeBrands">3 GRATIS</span></span>
+          <span class="menu-desc" id="uiMBrandsDesc">Marke eintippen → Kaufziel, eBay-„Verkauft“-Wert &amp; Fälschungs-Tricks</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenHandbook')">
         <span class="menu-icon">📖</span>
         <span>
-          <span class="menu-title">E-Book im App lesen (10 Kapitel) <span class="tag-pro" id="badgeBook">2 GRATIS</span></span>
-          <span class="menu-desc">Komplettes Praxis-Handbuch + „Müll oder Wertvoll?“ Tests offline</span>
+          <span class="menu-title"><span id="uiMBookTitle">E-Book im App lesen (10 Kapitel)</span> <span class="tag-pro" id="badgeBook">2 GRATIS</span></span>
+          <span class="menu-desc" id="uiMBookDesc">Komplettes Praxis-Handbuch + „Müll oder Wertvoll?“ Tests offline</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenPunzen')">
         <span class="menu-icon">🏅</span>
         <span>
-          <span class="menu-title">Punzen- &amp; Symbol-Check <span class="tag-pro" id="badgePunzen">2 GRATIS</span></span>
-          <span class="menu-desc">585, 750, 800, 20µ Plaqué, Omega-Ω, Certina, IWC &amp; Rado</span>
+          <span class="menu-title"><span id="uiMPunzenTitle">Punzen- &amp; Symbol-Check</span> <span class="tag-pro" id="badgePunzen">2 GRATIS</span></span>
+          <span class="menu-desc" id="uiMPunzenDesc">585, 750, 800, 20µ Plaqué, Omega-Ω, Certina, IWC &amp; Rado</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenCheck')">
         <span class="menu-icon">⏱️</span>
         <span>
-          <span class="menu-title">60-Sekunden-Check <span class="tag-pro" id="badgeCheck">PRO</span></span>
-          <span class="menu-desc">6 einfache Ja/Nein-Fragen → sofortiges Kaufen/Lassen-Urteil</span>
+          <span class="menu-title"><span id="uiMCheckTitle">60-Sekunden-Check</span> <span class="tag-pro" id="badgeCheck">PRO</span></span>
+          <span class="menu-desc" id="uiMCheckDesc">6 einfache Ja/Nein-Fragen → sofortiges Kaufen/Lassen-Urteil</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenCalc')">
         <span class="menu-icon">💶</span>
         <span>
-          <span class="menu-title">Gewinn- &amp; Verhandlungs-Rechner <span class="tag-pro" id="badgeCalc">PRO</span></span>
-          <span class="menu-desc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
+          <span class="menu-title"><span id="uiMCalcTitle">Gewinn- &amp; Verhandlungs-Rechner</span> <span class="tag-pro" id="badgeCalc">PRO</span></span>
+          <span class="menu-desc" id="uiMCalcDesc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenInventory')">
         <span class="menu-icon">📦</span>
         <span>
-          <span class="menu-title">Mein Foto-Inventar &amp; Kasse <span class="tag-pro" id="badgeInv">5 GRATIS</span></span>
-          <span class="menu-desc">Für Verkäufer &amp; Käufer: Foto + Einkauf, als verkauft markieren &amp; Standgebühr abziehen</span>
+          <span class="menu-title"><span id="uiMInvTitle">Mein Foto-Inventar &amp; Kasse</span> <span class="tag-pro" id="badgeInv">5 GRATIS</span></span>
+          <span class="menu-desc" id="uiMInvDesc">Für Verkäufer &amp; Käufer: Foto + Einkauf, als verkauft markieren &amp; Standgebühr abziehen</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenTools')">
         <span class="menu-icon">🧰</span>
         <span>
-          <span class="menu-title">Flohmarkt-Werkzeuge <span class="tag-free">GRATIS</span></span>
-          <span class="menu-desc">Gold/Silber-Grammrechner &amp; 1-Klick eBay-„Verkauft“-Check</span>
+          <span class="menu-title"><span id="uiMToolsTitle">Flohmarkt-Werkzeuge</span> <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc" id="uiMToolsDesc">Gold/Silber-Grammrechner &amp; 1-Klick eBay-„Verkauft“-Check</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenFlohmarkt')">
         <span class="menu-icon">📍</span>
         <span>
-          <span class="menu-title">Wo ist Flohmarkt? (Karte &amp; Termine) <span class="tag-free">GRATIS</span></span>
-          <span class="menu-desc">Flohmärkte in deiner Nähe, Wochenend-Termine &amp; Top-Märkte mit Route</span>
+          <span class="menu-title"><span id="uiMMapTitle">Wo ist Flohmarkt? (Karte &amp; Termine)</span> <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc" id="uiMMapDesc">Flohmärkte in deiner Nähe, Wochenend-Termine &amp; Top-Märkte mit Route</span>
         </span>
       </button>
 
@@ -222,6 +238,45 @@
         </div>
       </div>
     </main>
+
+    <!-- 9. LIVE SPRACH-ÜBERSETZER (8 SPRACHEN + OFFLINE SÄTZE) -->
+    <section id="screenVoice" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>🗣️ Live Flohmarkt-Übersetzer</h1>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">
+        Verstehe jeden Verkäufer &amp; Kunden sofort! Wähle beide Sprachen, tippe auf das Mikrofon und sprich — die App <strong>übersetzt und spricht laut vor</strong>.
+      </p>
+
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:12px;">
+          <div>
+            <label style="font-size:0.75rem;color:var(--muted);font-weight:700;display:block;margin-bottom:3px;">ICH SPRECHE:</label>
+            <select id="voiceFromLang" class="weather-select" style="width:100%;padding:10px 6px;font-size:0.9rem;" onchange="saveVoiceLangs()"></select>
+          </div>
+          <button class="ctrl-btn" style="margin-top:16px;" onclick="swapVoiceLangs()" title="Sprachen tauschen">⇄</button>
+          <div>
+            <label style="font-size:0.75rem;color:var(--muted);font-weight:700;display:block;margin-bottom:3px;">ÜBERSETZEN IN:</label>
+            <select id="voiceToLang" class="weather-select" style="width:100%;padding:10px 6px;font-size:0.9rem;" onchange="saveVoiceLangs()"></select>
+          </div>
+        </div>
+
+        <button id="voiceMicBtn" class="primary-btn" style="margin-top:0;font-size:1.1rem;padding:18px;" onclick="startVoiceListening()">
+          🎤 SPRECHEN &amp; ÜBERSETZEN
+        </button>
+        <div id="voiceStatus" style="font-size:0.82rem;color:var(--gold);text-align:center;margin:8px 0;min-height:18px;font-weight:700;"></div>
+
+        <input id="voiceInputText" class="search-input" type="text" placeholder="Oder Satz hier eintippen (z. B. Was kostet diese Uhr?)..." style="margin-bottom:8px;" />
+        <button class="sec-btn" onclick="translateAndSpeak()">🔊 TEXT ÜBERSETZEN &amp; VORLESEN</button>
+      </div>
+
+      <div id="voiceOutputBox"></div>
+
+      <h2 style="margin-top:18px;color:var(--gold);">⚡ 8 Sofort-Sätze für den Flohmarkt (100 % Offline!)</h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+        Tippe einfach auf einen Satz — dein Handy spricht ihn sofort laut in der Zielsprache (auch ohne Internet!):
+      </p>
+      <div id="offlinePhrasesList"></div>
+    </section>
 
     <!-- 0. KAMERA-LUPE & OFFLINE SCANNER -->
     <section id="screenCamera" class="screen">
@@ -456,5 +511,6 @@
 
   <script src="./data.js"></script>
   <script src="./app.js"></script>
+  <script src="./i18n_voice.js"></script>
 </body>
 </html>

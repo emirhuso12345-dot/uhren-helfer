@@ -1,10 +1,11 @@
-const CACHE_NAME = 'schatzjaeger-uhren-v11';
+const CACHE_NAME = 'schatzjaeger-uhren-v12';
 const ASSETS = [
   './',
   './index.html',
   './app.css',
   './data.js',
   './app.js',
+  './i18n_voice.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
