@@ -605,6 +605,131 @@ async function triggerAppInstall() {
   }
 }
 
+/* ==================== LIVE FLOHMARKT-WETTER (OPEN-METEO, 0€) ==================== */
+function weatherCodeToText(code) {
+  if (code === 0) return { icon: "☀️", text: "Sonnig — Top Flohmarkt-Wetter!" };
+  if (code <= 3) return { icon: "⛅", text: "Leicht bewölkt — Ideal zum Stöbern" };
+  if (code <= 48) return { icon: "🌫️", text: "Nebelig — Jacke einpacken" };
+  if (code <= 67) return { icon: "🌧️", text: "Regen möglich — Schirm & Hallen-Märkte!" };
+  if (code <= 77) return { icon: "❄️", text: "Schnee / Kalt — warm anziehen!" };
+  if (code <= 82) return { icon: "🌦️", text: "Schauer — Regenjacke mitnehmen" };
+  return { icon: "⛈️", text: "Unwetter / Gewitter — Vorsicht!" };
+}
+
+async function loadWeather(lat, lon, cityName) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Europe%2FBerlin&forecast_days=7`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("net");
+    const data = await res.json();
+    const payload = { city: cityName, data, updated: new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) };
+    localStorage.setItem("sj_weather_cache", JSON.stringify(payload));
+    renderWeatherPayload(payload, false);
+  } catch (e) {
+    const cached = localStorage.getItem("sj_weather_cache");
+    if (cached) {
+      renderWeatherPayload(JSON.parse(cached), true);
+    } else {
+      document.getElementById("wTemp").textContent = "Offline";
+      document.getElementById("wDesc").textContent = "Wetter aktualisiert sich automatisch, sobald Internet aktiv ist.";
+    }
+  }
+}
+
+function renderWeatherPayload(payload, isOffline) {
+  const cur = payload.data.current;
+  const info = weatherCodeToText(cur.weather_code);
+  document.getElementById("wIcon").textContent = info.icon;
+  document.getElementById("wTemp").textContent = `${Math.round(cur.temperature_2m)} °C • ${payload.city}`;
+  document.getElementById("wDesc").textContent = `${info.text} (${isOffline ? "Offline-Stand " : "Stand "}${payload.updated})`;
+
+  // Find next Saturday & Sunday in the 7-day forecast
+  const d = payload.data.daily;
+  if (d && d.time) {
+    let cards = "";
+    for (let i = 0; i < d.time.length; i++) {
+      const dt = new Date(d.time[i] + "T12:00:00");
+      const dow = dt.getDay(); // 6 = Sa, 0 = So
+      if (dow === 6 || dow === 0) {
+        const dayName = dow === 6 ? "Samstag" : "Sonntag";
+        const w = weatherCodeToText(d.weather_code[i]);
+        const rain = d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0;
+        cards += `<div class="weather-day"><strong>${dayName}:</strong> ${w.icon} ${Math.round(d.temperature_2m_max[i])} °C &bull; 💧${rain}%</div>`;
+      }
+    }
+    document.getElementById("wWeekend").innerHTML = cards;
+  }
+}
+
+function changeWeatherCity(val) {
+  if (val === "GPS") {
+    if (!navigator.geolocation) {
+      alert("Standort wird auf diesem Gerät nicht unterstützt. Wähle einfach deine Stadt.");
+      return;
+    }
+    document.getElementById("wTemp").textContent = "Standort suchen...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const saved = `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)},Mein Standort`;
+        localStorage.setItem("sj_weather_city", saved);
+        loadWeather(pos.coords.latitude, pos.coords.longitude, "Mein Standort");
+      },
+      () => {
+        document.getElementById("wTemp").textContent = "Kein GPS";
+        document.getElementById("wDesc").textContent = "Bitte wähle oben eine Stadt aus der Liste.";
+      }
+    );
+    return;
+  }
+  localStorage.setItem("sj_weather_city", val);
+  const [lat, lon, city] = val.split(",");
+  loadWeather(lat, lon, city);
+}
+
+/* ==================== WO IST FLOHMARKT? (MAP & TOP-MÄRKTE) ==================== */
+const TOP_MARKETS = [
+  { name: "Flohmarkt Olympiapark München", city: "München", when: "Fr & Sa (07:00–16:00)", addr: "Parkharfe Olympiapark, 80809 München" },
+  { name: "Flohmarkt München-Riem", city: "München", when: "Jeden Samstag (06:00–16:00)", addr: "Am Messeturm 4, 81829 München" },
+  { name: "Flohmarkt Trabrennbahn Daglfing", city: "München", when: "Fr & Sa (06:00–15:00)", addr: "Rennbahnstraße 35, 81929 München" },
+  { name: "Flohmarkt im Mauerpark", city: "Berlin", when: "Jeden Sonntag (09:00–18:00)", addr: "Bernauer Str. 63, 13355 Berlin" },
+  { name: "Antik- & Flohmarkt Straße des 17. Juni", city: "Berlin", when: "Sa & So (10:00–17:00)", addr: "Straße des 17. Juni, 10623 Berlin" },
+  { name: "Flohschanze (Altes Schlachthofgelände)", city: "Hamburg", when: "Jeden Samstag (08:00–16:00)", addr: "Neuer Kamp 30, 20357 Hamburg" },
+  { name: "Flohmarkt am Schaumainkai (Mainufer)", city: "Frankfurt", when: "Jeden Samstag (09:00–14:00)", addr: "Schaumainkai, 60596 Frankfurt am Main" },
+  { name: "Flohmarkt am Karlsplatz", city: "Stuttgart", when: "Jeden Samstag (08:00–16:00)", addr: "Karlsplatz, 70173 Stuttgart" },
+  { name: "Flohmarkt Rheinaue", city: "Bonn / NRW", when: "Jeden 3. Samstag (Apr–Okt)", addr: "Ludwig-Erhard-Allee 20, 53175 Bonn" },
+  { name: "Naschmarkt Flohmarkt", city: "Wien (AT)", when: "Jeden Samstag (06:30–14:00)", addr: "Linke Wienzeile, 1060 Wien" }
+];
+
+function renderTopMarkets() {
+  const el = document.getElementById("topMarketsList");
+  if (!el) return;
+  el.innerHTML = TOP_MARKETS.map(
+    (m) => `
+    <div class="card">
+      <div class="card-head">
+        <span class="card-name">${m.name}</span>
+        <span class="card-origin">${m.city}</span>
+      </div>
+      <div style="font-size:0.86rem;"><strong>🕒 Wann:</strong> ${m.when}<br/><strong>📍 Adresse:</strong> ${m.addr}</div>
+      <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.name + " " + m.addr)}" target="_blank" rel="noopener">
+        🗺️ Route in Google Maps starten
+      </a>
+    </div>`
+  ).join("");
+}
+
+function openFlohmarktMaps() {
+  const q = document.getElementById("flohPlzInput").value.trim();
+  const query = q ? `Flohmarkt Trödelmarkt ${q}` : "Flohmarkt Trödelmarkt in meiner Nähe";
+  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, "_blank");
+}
+
+function openWeekendCalendar() {
+  const q = document.getElementById("flohPlzInput").value.trim();
+  const query = q ? `Flohmarkt Termine dieses Wochenende ${q}` : "Flohmarkt Termine dieses Wochenende in meiner Nähe";
+  window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank");
+}
+
 /* ==================== INIT ==================== */
 window.addEventListener("DOMContentLoaded", () => {
   applyFontScale();
@@ -617,6 +742,14 @@ window.addEventListener("DOMContentLoaded", () => {
     if (bar) bar.style.display = "block";
   }
   refreshAllUI();
+  renderTopMarkets();
+
+  // Load saved city weather (default München)
+  const savedCity = localStorage.getItem("sj_weather_city") || "48.1351,11.5820,München";
+  const sel = document.getElementById("wCitySelect");
+  if (sel && Array.from(sel.options).some((o) => o.value === savedCity)) sel.value = savedCity;
+  const [lat, lon, city] = savedCity.split(",");
+  loadWeather(lat, lon, city);
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});

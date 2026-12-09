@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schatzjaeger-uhren-v7';
+const CACHE_NAME = 'schatzjaeger-uhren-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,11 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './logo-round.png'
+  './logo-round.png',
+  './photo_mechanism.jpg',
+  './photo_flohmarkt_check.jpg',
+  './photo_vintage_collection.jpg',
+  './photo_pocket_watch.jpg'
 ];
 
 self.addEventListener('install', (event) => {

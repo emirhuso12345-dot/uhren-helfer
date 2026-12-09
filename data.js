@@ -89,7 +89,29 @@ const HANDBOOK_CHAPTERS = [
   },
   {
     title: "02. Mechanik verstehen in 5 Minuten",
-    html: `<p><strong>1. Automatik („Sallamalı“ / Rotor-Uhr):</strong> Besitzt im Inneren ein bewegliches Halbkreis-Gewicht (Rotor). Halte die Uhr ans Ohr und schwenke sie sanft — du hörst das weiche Surren. Auf dem Blatt steht oft <em>Automatic / Selfwinding</em>.</p>
+    html: `<img class="app-photo" src="./photo_mechanism.jpg" alt="Mechanisches Automatikwerk" />
+    <div class="trick-svg-box">
+      <svg viewBox="0 0 520 135" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="Segoe UI, Arial, sans-serif">
+          <rect x="6" y="6" width="246" height="122" rx="8" fill="#103321" stroke="#22C55E" stroke-width="1.5"/>
+          <text x="129" y="28" text-anchor="middle" fill="#86EFAC" font-size="13" font-weight="800">MECHANIK (GLEITEND ✓)</text>
+          <circle cx="129" cy="72" r="28" fill="#171F2E" stroke="#E7BC60" stroke-width="2"/>
+          <line x1="129" y1="72" x2="147" y2="55" stroke="#86EFAC" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="129" y1="72" x2="151" y2="62" stroke="#86EFAC" stroke-width="1.5" stroke-opacity="0.55"/>
+          <line x1="129" y1="72" x2="153" y2="69" stroke="#86EFAC" stroke-width="1.5" stroke-opacity="0.3"/>
+          <text x="129" y="116" text-anchor="middle" fill="#E2E8F0" font-size="10.5">5–8 Schritte/Sek. • „Tik-tik-tik-tik“</text>
+
+          <rect x="268" y="6" width="246" height="122" rx="8" fill="#3D1418" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="391" y="28" text-anchor="middle" fill="#FCA5A5" font-size="13" font-weight="800">QUARZ (SPRINGEND ✗)</text>
+          <circle cx="391" cy="72" r="28" fill="#171F2E" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="391" y1="72" x2="391" y2="48" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="408" y="60" fill="#FCA5A5" font-size="11" font-weight="800">1s!</text>
+          <text x="391" y="116" text-anchor="middle" fill="#E2E8F0" font-size="10.5">Harter 1-Sekunden-Sprung (Batterie)</text>
+        </g>
+      </svg>
+      <div class="trick-caption">Der 2-Sekunden-Trick: Gleitet der Zeiger flüssig, hast du eine echte mechanische Uhr in der Hand!</div>
+    </div>
+    <p><strong>1. Automatik („Sallamalı“ / Rotor-Uhr):</strong> Besitzt im Inneren ein bewegliches Halbkreis-Gewicht (Rotor). Halte die Uhr ans Ohr und schwenke sie sanft — du hörst das weiche Surren. Auf dem Blatt steht oft <em>Automatic / Selfwinding</em>.</p>
     <p><strong>2. Handaufzug:</strong> Wird täglich über die Krone aufgezogen. Drehst du im Uhrzeigersinn, spürst du ein feines Klicken bis zum sanften Anschlag (Vollaufzug). <strong>Niemals mit Gewalt überdrehen!</strong></p>
     <p><strong>3. Sekundenzeiger-Test (2 Sekunden):</strong> Mechanik <strong>gleitet</strong> flüssig (5–8 Schritte/Sek.). Quarz (Batterie) <strong>springt</strong> hart 1x pro Sekunde. <em>Seltene Ausnahmen:</em> Frühe 70er Quarz-Ikonen oder <em>Bulova Accutron</em> (summt statt zu ticken!).</p>
     <table class="mini-tbl">
@@ -101,7 +123,28 @@ const HANDBOOK_CHAPTERS = [
   },
   {
     title: "03. Der 60-Sekunden-Flohmarkt-Check",
-    html: `<p>Arbeite diese 6 Schritte ruhig am Stand ab (oder nutze direkt den interaktiven <strong>⏱️ 60-Sekunden-Check</strong> im Hauptmenü):</p>
+    html: `<img class="app-photo" src="./photo_flohmarkt_check.jpg" alt="10x Lupe Flohmarkt Check" />
+    <div class="trick-svg-box">
+      <svg viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="Segoe UI, Arial, sans-serif">
+          <circle cx="88" cy="70" r="54" fill="#1B2333" stroke="#E7BC60" stroke-width="2.5"/>
+          <!-- Red Danger Wedge 21:00 to 03:00 (top half) -->
+          <path d="M88,70 L34,70 A54,54 0 0,1 142,70 Z" fill="rgba(239,68,68,0.42)"/>
+          <text x="88" y="34" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">12</text>
+          <text x="132" y="74" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">3</text>
+          <text x="88" y="116" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">6</text>
+          <text x="44" y="74" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">9</text>
+          <text x="88" y="57" text-anchor="middle" fill="#FCA5A5" font-size="10" font-weight="800">SPERRZONE</text>
+
+          <text x="165" y="32" fill="#FCA5A5" font-size="13.5" font-weight="800">⚠️ DATUMS-TRICK (21:00 – 03:00 UHR)</text>
+          <text x="165" y="56" fill="#F8FAFC" font-size="11.5">Nutze NIEMALS die Datums-Schnellverstellung,</text>
+          <text x="165" y="74" fill="#F8FAFC" font-size="11.5">wenn die Zeiger oben (21 bis 3 Uhr) stehen!</text>
+          <text x="165" y="98" fill="#86EFAC" font-size="11.5" font-weight="700">✓ Profi-Lösung: Zeiger erst auf 6:30 Uhr drehen,</text>
+          <text x="165" y="116" fill="#86EFAC" font-size="11.5" font-weight="700">dann Datum testen — so bricht kein Zahnrad!</text>
+        </g>
+      </svg>
+    </div>
+    <p>Arbeite diese 6 Schritte ruhig am Stand ab (oder nutze direkt den interaktiven <strong>⏱️ 60-Sekunden-Check</strong> im Hauptmenü):</p>
     <ul>
       <li><strong>Schritt 1 (0–10 Sek.) Haptik:</strong> Wertiges Gewicht? Blättert Chrom an den Hörnern ab? <em>Plexiglas-Kratzer sind kein Problem</em> — die polierst du für 5 € mit PolyWatch raus!</li>
       <li><strong>Schritt 2 (10–20 Sek.) Antrieb:</strong> Automatik 5–8x in einer Acht schwenken; Handaufzug 3–4x aufziehen. Klappert der Rotor hart oder dreht die Krone leer durch? → Sofort Preis drücken oder liegen lassen!</li>
@@ -113,7 +156,59 @@ const HANDBOOK_CHAPTERS = [
   },
   {
     title: "04. Plaqué vs. Echtgold & Silber (Punzen)",
-    html: `<p>Zwischen einer 20-Mikron-Vergoldung und Massivgold liegen oft <strong>300 € bis 1.000 € Unterschied</strong>!</p>
+    html: `<div class="trick-svg-box">
+      <svg viewBox="0 0 520 265" xmlns="http://www.w3.org/2000/svg">
+        <g font-family="Segoe UI, Arial, sans-serif">
+          <!-- Plaqué vs Massivgold Cross Section -->
+          <rect x="6" y="6" width="246" height="106" rx="7" fill="#3D1418" stroke="#EF4444" stroke-width="1.3"/>
+          <text x="129" y="24" text-anchor="middle" fill="#FCA5A5" font-size="11.5" font-weight="800">PLAQUÉ / 20µ (NUR VERGOLDET)</text>
+          <rect x="24" y="34" width="210" height="6" fill="#E7BC60"/>
+          <rect x="24" y="40" width="210" height="24" fill="#64748B"/>
+          <rect x="24" y="64" width="210" height="6" fill="#E7BC60"/>
+          <text x="129" y="56" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700">MESSING / STAHL KERN</text>
+          <text x="129" y="88" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Kratzer/Kanten schimmern grau/kupfern</text>
+          <text x="129" y="102" text-anchor="middle" fill="#FCA5A5" font-size="9.5" font-weight="800">Gold-Materialwert: 0 €!</text>
+
+          <rect x="268" y="6" width="246" height="106" rx="7" fill="#103321" stroke="#22C55E" stroke-width="1.3"/>
+          <text x="391" y="24" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">MASSIVGOLD (585 / 750 ECHT!)</text>
+          <rect x="286" y="34" width="210" height="36" fill="#D9A73E" stroke="#F7D88B" stroke-width="1"/>
+          <text x="391" y="56" text-anchor="middle" fill="#111622" font-size="10" font-weight="900">DURCHGEHEND MASSIVGOLD</text>
+          <text x="391" y="88" text-anchor="middle" fill="#E2E8F0" font-size="9.5">Auch tiefe Kratzer bleiben goldfarben</text>
+          <text x="391" y="102" text-anchor="middle" fill="#86EFAC" font-size="9.5" font-weight="800">Hoher Mindestwert (200–800 €+)</text>
+
+          <!-- 4 Secret Loupe Symbols -->
+          <text x="260" y="135" text-anchor="middle" fill="#E7BC60" font-size="11" font-weight="800">GEHEIME LUPEN-SYMBOLE (10x-LUPE!)</text>
+          <rect x="6" y="144" width="120" height="112" rx="7" fill="#1B2333" stroke="#E7BC60" stroke-width="1"/>
+          <text x="66" y="192" text-anchor="middle" fill="#FFFFFF" font-family="Georgia,serif" font-size="30" font-weight="700">&Omega;</text>
+          <text x="66" y="220" text-anchor="middle" fill="#E7BC60" font-size="10" font-weight="800">OMEGA-GLAS</text>
+          <text x="66" y="236" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Winzig genau in</text>
+          <text x="66" y="248" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Plexiglas-Mitte!</text>
+
+          <rect x="135" y="144" width="120" height="112" rx="7" fill="#1B2333" stroke="#E7BC60" stroke-width="1"/>
+          <ellipse cx="195" cy="182" rx="16" ry="11" fill="#E7BC60"/>
+          <circle cx="215" cy="182" r="4" fill="#E7BC60"/>
+          <text x="195" y="220" text-anchor="middle" fill="#E7BC60" font-size="10" font-weight="800">CERTINA DS</text>
+          <text x="195" y="236" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Schildkröte am</text>
+          <text x="195" y="248" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Stahlboden!</text>
+
+          <rect x="264" y="144" width="120" height="112" rx="7" fill="#1B2333" stroke="#E7BC60" stroke-width="1"/>
+          <path d="M306 182 Q320 168 336 182 Q320 196 306 182 Z" fill="#E7BC60"/>
+          <polygon points="335,182 344,174 344,190" fill="#E7BC60"/>
+          <text x="324" y="220" text-anchor="middle" fill="#E7BC60" font-size="10" font-weight="800">IWC FISCH</text>
+          <text x="324" y="236" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Kleiner Fisch</text>
+          <text x="324" y="248" text-anchor="middle" fill="#CBD5E1" font-size="8.8">auf der Krone!</text>
+
+          <rect x="393" y="144" width="121" height="112" rx="7" fill="#1B2333" stroke="#E7BC60" stroke-width="1"/>
+          <line x1="453" y1="165" x2="453" y2="196" stroke="#E7BC60" stroke-width="3"/>
+          <line x1="444" y1="173" x2="462" y2="173" stroke="#E7BC60" stroke-width="2.5"/>
+          <path d="M440 186 Q453 202 466 186" fill="none" stroke="#E7BC60" stroke-width="3"/>
+          <text x="453" y="220" text-anchor="middle" fill="#E7BC60" font-size="10" font-weight="800">RADO ANKER</text>
+          <text x="453" y="236" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Dreht sich frei</text>
+          <text x="453" y="248" text-anchor="middle" fill="#CBD5E1" font-size="8.8">beim Kippen!</text>
+        </g>
+      </svg>
+    </div>
+    <p>Zwischen einer 20-Mikron-Vergoldung und Massivgold liegen oft <strong>300 € bis 1.000 € Unterschied</strong>!</p>
     <ul>
       <li><strong>Massivgold (Echt!):</strong> <code>333</code> (8K), <code>585</code> (14K / Schweizer Eichhörnchen), <code>750</code> (18K / Schweizer Helvetia-Kopf). Bleibt auch bei tiefen Kratzern &amp; Kanten immer goldfarben!</li>
       <li><strong>Echtsilber:</strong> <code>800</code>, <code>835</code>, <code>925</code> + deutsches Reichsstempelzeichen <strong>Halbmond &amp; Krone</strong> (ab 1888). Schweiz: Auerhahn (800) / Bär (875).</li>
@@ -134,7 +229,8 @@ const HANDBOOK_CHAPTERS = [
   },
   {
     title: "06. Das 35+ Marken-Lexikon (Schnell-Überblick)",
-    html: `<p>Alle <strong>35+ Marken</strong> (16 Detail-Dossiers + 20+ A–Z Geheimtipps) findest du komplett durchsuchbar im Startmenü unter <strong>🔍 Marken-Check</strong> sowie direkt im <strong>📷 Kamera-Scanner</strong>!</p>
+    html: `<img class="app-photo" src="./photo_vintage_collection.jpg" alt="Vier klassische Vintage-Uhrenstile" />
+    <p>Alle <strong>35+ Marken</strong> (16 Detail-Dossiers + 20+ A–Z Geheimtipps) findest du komplett durchsuchbar im Startmenü unter <strong>🔍 Marken-Check</strong> sowie direkt im <strong>📷 Kamera-Scanner</strong>!</p>
     <ul>
       <li><strong>Deutsche Top-Funde:</strong> GUB Glashütte Spezimatic (130–350 €+ — nicht mit 15€-Ruhla verwechseln!), Junghans Meister (150–700 €+), Dugena Diver/Chrono (80–900 €), Laco &amp; Stowa, A. Lange &amp; Söhne (vs. „System Glashütte“!), Hanhart, Tutima &amp; Sinn.</li>
       <li><strong>Schweizer Klassiker &amp; Jackpots:</strong> Omega (Plexiglas Ω!), Tissot, Certina DS (Schildkröte!), Longines, Zenith, IWC (Fisch-Krone!), Tudor (unerkannte Rolex-Schwester!), Heuer &amp; Breitling, Rado (drehbarer Anker!), Oris, Enicar, Eterna-Matic, Universal Genève, JLC, Nivada, Doxa.</li>
@@ -143,7 +239,8 @@ const HANDBOOK_CHAPTERS = [
   },
   {
     title: "07. Antike Taschenuhren — Vollständige Wert-Tabelle",
-    html: `<p><strong>Zylinderhemmung („Cylindre 10 Rubis“):</strong> Günstige Massenware (ca. 1870–1915), starker Verschleiß, kaum reparierbar.<br/>
+    html: `<img class="app-photo" src="./photo_pocket_watch.jpg" alt="Antike Taschenuhr mit Emaille-Blatt und Ankerwerk" />
+    <p><strong>Zylinderhemmung („Cylindre 10 Rubis“):</strong> Günstige Massenware (ca. 1870–1915), starker Verschleiß, kaum reparierbar.<br/>
     <strong>Ankerhemmung („Ancre / 15–17 Rubis / Spiral Breguet“):</strong> Präzise, hochwertig, bei Sammlern deutlich begehrter!</p>
     <table class="mini-tbl">
       <tr><th>Kategorie</th><th>Zustand</th><th>eBay „Verkauft“</th></tr>

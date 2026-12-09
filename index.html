@@ -98,6 +98,32 @@
         </ul>
       </div>
 
+      <!-- LIVE FLOHMARKT-WETTER WIDGET -->
+      <div class="weather-bar" id="weatherWidget">
+        <div class="weather-top">
+          <div class="weather-main">
+            <span class="weather-icon" id="wIcon">⛅</span>
+            <div>
+              <div class="weather-temp" id="wTemp">Wetter lädt...</div>
+              <div class="weather-meta" id="wDesc">Flohmarkt-Wetter (aktualisiert sich online automatisch)</div>
+            </div>
+          </div>
+          <select class="weather-select" id="wCitySelect" onchange="changeWeatherCity(this.value)">
+            <option value="48.1351,11.5820,München">München</option>
+            <option value="52.5200,13.4050,Berlin">Berlin</option>
+            <option value="53.5511,9.9937,Hamburg">Hamburg</option>
+            <option value="50.9375,6.9603,Köln">Köln</option>
+            <option value="50.1109,8.6821,Frankfurt">Frankfurt</option>
+            <option value="48.7758,9.1829,Stuttgart">Stuttgart</option>
+            <option value="49.4521,11.0767,Nürnberg">Nürnberg</option>
+            <option value="48.2082,16.3738,Wien">Wien</option>
+            <option value="47.3769,8.5417,Zürich">Zürich</option>
+            <option value="GPS">📍 Mein Standort</option>
+          </select>
+        </div>
+        <div class="weather-weekend" id="wWeekend"></div>
+      </div>
+
       <!-- Paket-Status Banner -->
       <div id="paketBanner" class="status-banner">
         <span>🔒 <strong>Kostenlose Vorschau</strong> — Uhren-Vollpaket (14,99 €)</span>
@@ -154,6 +180,14 @@
         <span>
           <span class="menu-title">Gewinn- &amp; Verhandlungs-Rechner <span class="tag-pro" id="badgeCalc">PRO</span></span>
           <span class="menu-desc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenFlohmarkt')">
+        <span class="menu-icon">📍</span>
+        <span>
+          <span class="menu-title">Wo ist Flohmarkt? (Karte &amp; Termine) <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc">Flohmärkte in deiner Nähe, Wochenend-Termine &amp; Top-Märkte mit Route</span>
         </span>
       </button>
 
@@ -224,6 +258,25 @@
       </div>
 
       <div id="camMatchResult"></div>
+    </section>
+
+    <!-- 6. WO IST FLOHMARKT? (KARTE & TERMINE) -->
+    <section id="screenFlohmarkt" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>📍 Wo ist Flohmarkt?</h1>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">
+        Finde mit einem Tipp alle Trödelmärkte an diesem Wochenende in deiner Nähe oder starte direkt die Navigation zu Deutschlands größten Kult-Flohmärkten!
+      </p>
+
+      <div class="card">
+        <h2 style="color:var(--gold);margin-bottom:8px;">🗺️ Flohmärkte in meiner Nähe suchen</h2>
+        <input id="flohPlzInput" class="search-input" type="text" placeholder="Deine Stadt oder PLZ (optional, z. B. München)" style="margin-bottom:8px;" />
+        <button class="primary-btn" style="margin-top:0;" onclick="openFlohmarktMaps()">🗺️ AUF GOOGLE MAPS ANZEIGEN</button>
+        <button class="sec-btn" style="margin-top:10px;" onclick="openWeekendCalendar()">📅 ALLE TERMINE DIESES WOCHENENDE</button>
+      </div>
+
+      <h2 style="margin-top:16px;color:var(--gold);">🏆 Top-Flohmärkte (DACH) — Direkt-Route</h2>
+      <div id="topMarketsList"></div>
     </section>
 
     <!-- 1. MARKEN-CHECK -->
