@@ -438,8 +438,118 @@ h2 { font-size: 1.15rem; color: var(--text); }
 
 .chapter-body.open { display: block; }
 .chapter-body p { margin: 0 0 10px 0; }
-.chapter-body ul { margin: 0 0 10px 0; padding-left: 20px; }
+.chapter-body ul, .chapter-body ol { margin: 0 0 10px 0; padding-left: 20px; }
 .chapter-body li { margin-bottom: 6px; }
+
+.mini-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin: 10px 0 14px 0;
+}
+.mini-tbl th {
+  background: var(--gold);
+  color: #111622;
+  padding: 7px 8px;
+  text-align: left;
+  font-weight: 800;
+}
+.mini-tbl td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.quiz-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.quiz-solution {
+  display: none;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.quiz-solution.open { display: block; }
+
+/* ==================== CAMERA LUPE & OFFLINE SCANNER ==================== */
+.cam-stage {
+  position: relative;
+  width: 100%;
+  height: 310px;
+  background: #070A10;
+  border: 2.5px solid var(--gold);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.cam-stage video,
+.cam-stage canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.cam-reticle {
+  position: absolute;
+  width: 175px;
+  height: 175px;
+  border: 2.5px dashed rgba(231, 188, 96, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+}
+
+.cam-placeholder {
+  text-align: center;
+  padding: 20px;
+  color: #CBD5E1;
+  font-size: 0.9rem;
+}
+
+.cam-zoom-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cam-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sec-btn {
+  width: 100%;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.menu-btn.hero-cam {
+  background: linear-gradient(135deg, #212B40 0%, #141B29 100%);
+  border: 2px solid var(--gold);
+  border-left: 7px solid var(--gold);
+}
+body.light-mode .menu-btn.hero-cam {
+  background: linear-gradient(135deg, #FAF3E0 0%, #FFFFFF 100%);
+}
 
 /* Lock Screen */
 .lock-overlay {

@@ -240,6 +240,209 @@ function toggleChapter(idx) {
   arrow.textContent = isOpen ? "▲" : "▼";
 }
 
+function toggleQuiz(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("open");
+}
+
+/* ==================== 0. KAMERA-LUPE & OFFLINE SCANNER ==================== */
+let camStream = null;
+let camZoom = 1;
+let camFrozen = false;
+
+function openCameraScreen() {
+  showScreen("screenCamera");
+}
+
+function stopCameraStream() {
+  if (camStream) {
+    camStream.getTracks().forEach((t) => t.stop());
+    camStream = null;
+  }
+}
+
+function closeCameraAndGoHome() {
+  stopCameraStream();
+  camFrozen = false;
+  document.getElementById("camVideo").style.display = "none";
+  document.getElementById("camCanvas").style.display = "none";
+  document.getElementById("camReticle").style.display = "none";
+  document.getElementById("camPlaceholder").style.display = "block";
+  document.getElementById("camActionBtn").textContent = "📷 KAMERA STARTEN";
+  showScreen("screenHome");
+}
+
+function setCamZoom(z, btn) {
+  camZoom = z;
+  document.querySelectorAll(".cam-zoom-bar .chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  const v = document.getElementById("camVideo");
+  const c = document.getElementById("camCanvas");
+  v.style.transform = `scale(${z})`;
+  c.style.transform = `scale(${z})`;
+}
+
+async function handleCamPrimary() {
+  const video = document.getElementById("camVideo");
+  const canvas = document.getElementById("camCanvas");
+  const reticle = document.getElementById("camReticle");
+  const placeholder = document.getElementById("camPlaceholder");
+  const btn = document.getElementById("camActionBtn");
+
+  // If currently live -> freeze crisp photo!
+  if (camStream && !camFrozen) {
+    canvas.width = video.videoWidth || 800;
+    canvas.height = video.videoHeight || 600;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    video.style.display = "none";
+    canvas.style.display = "block";
+    canvas.style.transform = `scale(${camZoom})`;
+    reticle.style.display = "none";
+    camFrozen = true;
+    stopCameraStream();
+    btn.textContent = "🔄 NEU FOTOGRAFIEREN";
+    return;
+  }
+
+  // Start rear camera
+  camFrozen = false;
+  canvas.style.display = "none";
+  placeholder.textContent = "Kamera wird gestartet...";
+  placeholder.style.display = "block";
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    placeholder.innerHTML = "Kamera-Livebild wird in diesem Browser nicht unterstützt.<br/>Nutze einfach <strong>„📁 Foto aus Galerie“</strong>!";
+    return;
+  }
+
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    });
+    video.srcObject = camStream;
+    video.style.display = "block";
+    video.style.transform = `scale(${camZoom})`;
+    reticle.style.display = "block";
+    placeholder.style.display = "none";
+    btn.textContent = "📸 FOTO EINFRIEREN";
+  } catch (err) {
+    placeholder.innerHTML = "Kein Kamerazugriff erlaubt.<br/>Tippe auf <strong>„📁 Foto aus Galerie“</strong> oder erlaube die Kamera in Safari/Chrome.";
+  }
+}
+
+function loadPhotoFromFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  stopCameraStream();
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.getElementById("camCanvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      document.getElementById("camVideo").style.display = "none";
+      document.getElementById("camReticle").style.display = "none";
+      document.getElementById("camPlaceholder").style.display = "none";
+      canvas.style.display = "block";
+      canvas.style.transform = `scale(${camZoom})`;
+      camFrozen = true;
+      document.getElementById("camActionBtn").textContent = "📷 LIVE-KAMERA";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function quickCamMatch(term) {
+  document.getElementById("camMatchInput").value = term;
+  runOfflineScanMatch();
+}
+
+function extractAvgEuro(str) {
+  const nums = (str.replace(/\./g, "").match(/\d+/g) || []).map(Number).filter((n) => n >= 10 && n <= 20000);
+  if (nums.length === 0) return 0;
+  if (nums.length === 1) return nums[0];
+  return Math.round((nums[0] + nums[1]) / 2);
+}
+
+function runOfflineScanMatch() {
+  const q = document.getElementById("camMatchInput").value.trim().toLowerCase();
+  const ask = parseFloat(document.getElementById("camAskPrice").value) || 0;
+  const out = document.getElementById("camMatchResult");
+
+  if (!q) {
+    out.innerHTML = "";
+    return;
+  }
+
+  // Match Punzen first
+  const punzenHits = PUNZEN_DATA.filter(
+    (p) => p.label.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+  );
+
+  // Match Brands
+  const brandHits = BRANDS_DATA.filter(
+    (b) => b.name.toLowerCase().includes(q) || b.models.toLowerCase().includes(q)
+  );
+
+  if (punzenHits.length === 0 && brandHits.length === 0) {
+    out.innerHTML = `<div class="card"><strong>Kein direkter Treffer für „${q}“.</strong><br/>Tipp: Probiere nur 2–3 Buchstaben (z. B. „Gla“, „Jun“, „Cer“) oder prüfe die Uhr mit dem <strong>⏱️ 60-Sekunden-Check</strong>!</div>`;
+    return;
+  }
+
+  let html = "";
+
+  if (punzenHits.length > 0) {
+    html += punzenHits
+      .slice(0, 2)
+      .map((p) => {
+        const cls = p.status === "green" ? "verdict-green" : p.status === "amber" ? "verdict-amber" : "verdict-red";
+        return `<div class="verdict-box ${cls}" style="text-align:left;margin-top:0;">
+          <h2>🏅 Punze: ${p.title}</h2>
+          <p style="margin:0;font-weight:500;">${p.text}</p>
+        </div>`;
+      })
+      .join("");
+  }
+
+  if (brandHits.length > 0) {
+    html += brandHits
+      .slice(0, 3)
+      .map((b) => {
+        let profitHtml = "";
+        if (ask > 0) {
+          const avgSell = extractAvgEuro(b.sell);
+          if (avgSell > 0) {
+            const estNet = Math.round(avgSell * 0.85) - ask;
+            const pCls = estNet >= 45 ? "pill-green" : estNet >= 15 ? "pill-amber" : "pill-red";
+            const pLabel = estNet >= 45 ? `🟢 TOP-CHANCE! Geschätzter Gewinn (laufend): ca. +${estNet} €` : estNet >= 15 ? `🟡 KNAPP (ca. +${estNet} €) — weiter verhandeln!` : `🔴 ZU TEUER bei ${ask} € (geschätzt ${estNet} €) — liegen lassen oder massiv handeln!`;
+            profitHtml = `<div class="${pCls}" style="margin-top:10px;">${pLabel}</div>`;
+          }
+        }
+        return `<div class="card">
+          <div class="card-head">
+            <span class="card-name">⌚ ${b.name}</span>
+            <span class="card-origin">${b.origin}</span>
+          </div>
+          <div style="font-size:0.9rem;"><strong>Gesuchte Modelle:</strong> ${b.models}</div>
+          <div class="price-row">
+            <div class="pill-green">Flohmarkt-Kaufziel:<br/>${b.buy}</div>
+            <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
+          </div>
+          ${profitHtml}
+          <div class="pill-red">💡 Trick &amp; Warnung: ${b.tip}</div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  out.innerHTML = html;
+}
+
 /* ==================== INIT ==================== */
 window.addEventListener("DOMContentLoaded", () => {
   applyFontScale();
