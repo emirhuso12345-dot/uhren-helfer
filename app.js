@@ -165,6 +165,7 @@ function renderBrands() {
           <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
         </div>
         <div class="pill-red">💡 ${b.tip}</div>
+        <a class="map-btn" style="margin-top:10px;padding:10px;font-size:0.84rem;" href="https://www.ebay.de/sch/i.html?_nkw=${encodeURIComponent(b.name + " Vintage Uhr")}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">💶 Live auf eBay.de „Verkauft“ prüfen</a>
       </div>`;
     } else {
       lockedCount++;
@@ -564,6 +565,7 @@ function runOfflineScanMatch() {
         </div>
         ${profitHtml}
         <div class="pill-red">💡 Trick &amp; Warnung: ${b.tip}</div>
+        <a class="map-btn" style="margin-top:10px;padding:10px;font-size:0.84rem;" href="https://www.ebay.de/sch/i.html?_nkw=${encodeURIComponent(b.name + " Vintage Uhr")}&LH_Sold=1&LH_Complete=1" target="_blank" rel="noopener">💶 Live auf eBay.de „Verkauft“ prüfen</a>
       </div>`;
     }).join("");
   }
@@ -730,6 +732,123 @@ function openWeekendCalendar() {
   window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, "_blank");
 }
 
+/* ==================== FLOHMARKT-WERKZEUGE (EBAY, GOLD/SILBER, KASSENSTURZ) ==================== */
+function openEbaySoldQuick() {
+  const q = document.getElementById("ebayQuickInput").value.trim();
+  if (!q) {
+    alert("Bitte gib zuerst einen Suchbegriff ein (z. B. GUB Spezimatic).");
+    return;
+  }
+  window.open(`https://www.ebay.de/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1`, "_blank");
+}
+
+let currentMetalType = "gold";
+let currentMetalPurity = 0.585;
+let currentMetalLabel = "585 Gold (14K)";
+
+function selectMetal(type, purity, label, btn) {
+  currentMetalType = type;
+  currentMetalPurity = purity;
+  currentMetalLabel = label;
+  document.querySelectorAll("#metalChips .chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+
+  const defaultSpot = type === "gold"
+    ? (localStorage.getItem("sj_spot_gold") || "85")
+    : (localStorage.getItem("sj_spot_silver") || "0.95");
+  document.getElementById("metalSpotLabel").textContent = type === "gold"
+    ? "Richtkurs Feingold (€/g — anpassbar):"
+    : "Richtkurs Feinsilber (€/g — anpassbar):";
+  document.getElementById("metalSpotPrice").value = defaultSpot;
+  calcMetalValue();
+}
+
+function saveMetalSpotAndCalc() {
+  const val = document.getElementById("metalSpotPrice").value;
+  if (currentMetalType === "gold") localStorage.setItem("sj_spot_gold", val);
+  else localStorage.setItem("sj_spot_silver", val);
+  calcMetalValue();
+}
+
+function calcMetalValue() {
+  const grams = parseFloat(document.getElementById("metalGrams").value) || 0;
+  const spot = parseFloat(document.getElementById("metalSpotPrice").value) || 0;
+  const fineGrams = grams * currentMetalPurity;
+  const marketVal = fineGrams * spot;
+  const dealerLow = marketVal * 0.85;
+  const dealerHigh = marketVal * 0.92;
+
+  const out = document.getElementById("metalResult");
+  if (!out) return;
+  out.innerHTML = `
+    <div class="verdict-box verdict-green" style="margin:8px 0 0 0;text-align:left;">
+      <div style="font-size:0.85rem;opacity:0.9;">${grams} g &bull; ${currentMetalLabel} (= ${fineGrams.toFixed(2)} g Reinmetall)</div>
+      <h2 style="margin:4px 0;">Börsenwert: ${marketVal.toFixed(2).replace(".", ",")} €</h2>
+      <div style="font-size:0.88rem;font-weight:600;">Realistischer Ankauf / Schmelzwert (~85–92%): <strong>${dealerLow.toFixed(0)} € – ${dealerHigh.toFixed(0)} €</strong></div>
+    </div>`;
+}
+
+function getKassenItems() {
+  try { return JSON.parse(localStorage.getItem("sj_kassensturz") || "[]"); } catch { return []; }
+}
+
+function saveKassenItems(items) {
+  localStorage.setItem("sj_kassensturz", JSON.stringify(items));
+  renderKassensturz();
+}
+
+function addKassenItem() {
+  const name = document.getElementById("ksName").value.trim();
+  const buy = parseFloat(document.getElementById("ksBuy").value) || 0;
+  const val = parseFloat(document.getElementById("ksVal").value) || 0;
+  if (!name) { alert("Bitte gib einen Namen für das Fundstück ein."); return; }
+  const items = getKassenItems();
+  items.unshift({ id: Date.now(), name, buy, val });
+  document.getElementById("ksName").value = "";
+  document.getElementById("ksBuy").value = "";
+  document.getElementById("ksVal").value = "";
+  saveKassenItems(items);
+}
+
+function removeKassenItem(id) {
+  saveKassenItems(getKassenItems().filter((x) => x.id !== id));
+}
+
+function clearKassensturz() {
+  if (confirm("Alle heutigen Einträge im Kassensturz löschen?")) saveKassenItems([]);
+}
+
+function renderKassensturz() {
+  const items = getKassenItems();
+  const sumEl = document.getElementById("kassenSummary");
+  const listEl = document.getElementById("kassenList");
+  if (!sumEl || !listEl) return;
+
+  const totalBuy = items.reduce((s, x) => s + x.buy, 0);
+  const totalVal = items.reduce((s, x) => s + x.val, 0);
+  const totalProfit = totalVal - totalBuy;
+
+  sumEl.innerHTML = `
+    <div class="verdict-box ${totalProfit >= 0 ? "verdict-green" : "verdict-red"}" style="margin:0;padding:12px;">
+      <div style="font-size:0.86rem;">Einsatz: <strong>${totalBuy.toFixed(0)} €</strong> &rarr; Wert: <strong>${totalVal.toFixed(0)} €</strong></div>
+      <h2 style="margin:4px 0 0 0;">Bilanz: ${totalProfit >= 0 ? "+" : ""}${totalProfit.toFixed(0)} €</h2>
+    </div>`;
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);text-align:center;">Noch keine Funde eingetragen.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map((x) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:var(--surface-2);border-radius:8px;margin-bottom:6px;font-size:0.86rem;">
+      <div>
+        <strong>${x.name}</strong><br/>
+        <span style="color:var(--muted);">Bezahlt: ${x.buy} € &bull; Wert: ${x.val} € &bull; <strong style="color:${x.val - x.buy >= 0 ? "var(--green-tx)" : "var(--red-tx)"};">${x.val - x.buy >= 0 ? "+" : ""}${x.val - x.buy} €</strong></span>
+      </div>
+      <button onclick="removeKassenItem(${x.id})" style="background:transparent;border:none;color:#FCA5A5;font-size:1.1rem;cursor:pointer;padding:6px;">✕</button>
+    </div>`).join("") + `<button class="sec-btn" style="margin-top:8px;padding:10px;font-size:0.82rem;" onclick="clearKassensturz()">🗑️ Kassensturz leeren</button>`;
+}
+
 /* ==================== INIT ==================== */
 window.addEventListener("DOMContentLoaded", () => {
   applyFontScale();
@@ -743,6 +862,8 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   refreshAllUI();
   renderTopMarkets();
+  calcMetalValue();
+  renderKassensturz();
 
   // Load saved city weather (default München)
   const savedCity = localStorage.getItem("sj_weather_city") || "48.1351,11.5820,München";

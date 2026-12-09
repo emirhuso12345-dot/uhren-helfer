@@ -183,6 +183,14 @@
         </span>
       </button>
 
+      <button class="menu-btn" onclick="showScreen('screenTools')">
+        <span class="menu-icon">🧰</span>
+        <span>
+          <span class="menu-title">Flohmarkt-Werkzeuge <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc">Gold/Silber-Grammrechner, eBay-„Verkauft“-Check &amp; Mein Kassensturz</span>
+        </span>
+      </button>
+
       <button class="menu-btn" onclick="showScreen('screenFlohmarkt')">
         <span class="menu-icon">📍</span>
         <span>
@@ -258,6 +266,64 @@
       </div>
 
       <div id="camMatchResult"></div>
+    </section>
+
+    <!-- 7. FLOHMARKT-WERKZEUGE (GOLD/SILBER, EBAY VERKAUFT, KASSENSTURZ) -->
+    <section id="screenTools" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>🧰 Flohmarkt-Werkzeuge</h1>
+
+      <!-- TOOL 1: EBAY VERKAUFT SCHNELL-CHECK -->
+      <div class="card">
+        <h2 style="color:var(--gold);margin-bottom:6px;">⚡ 1-Klick eBay „Verkaufte Artikel“</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+          Öffnet eBay.de direkt mit aktivem <strong>„Verkaufte Artikel“-Filter</strong> (nur echte grüne Verkaufspreise!):
+        </p>
+        <input id="ebayQuickInput" class="search-input" type="search" placeholder="z. B. GUB Spezimatic oder 800 Silber Taschenuhr..." style="margin-bottom:8px;" />
+        <button class="primary-btn" style="margin-top:0;" onclick="openEbaySoldQuick()">💶 ECHTE EBAY-PREISE PRÜFEN</button>
+      </div>
+
+      <!-- TOOL 2: GOLD & SILBER GRAMM-RECHNER -->
+      <div class="card">
+        <h2 style="color:var(--gold);margin-bottom:6px;">🪙 Gold- &amp; Silber-Grammrechner (Offline)</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+          Wähle den Stempel (Punze) und gib das Gewicht in Gramm ein:
+        </p>
+        <div class="chips" id="metalChips">
+          <button class="chip active" onclick="selectMetal('gold', 0.585, '585 Gold (14K)', this)">585 Gold</button>
+          <button class="chip" onclick="selectMetal('gold', 0.750, '750 Gold (18K)', this)">750 Gold</button>
+          <button class="chip" onclick="selectMetal('gold', 0.333, '333 Gold (8K)', this)">333 Gold</button>
+          <button class="chip" onclick="selectMetal('gold', 0.999, '999 Feingold', this)">999 Gold</button>
+          <button class="chip" onclick="selectMetal('silver', 0.800, '800 Silber', this)">800 Silber</button>
+          <button class="chip" onclick="selectMetal('silver', 0.835, '835 Silber', this)">835 Silber</button>
+          <button class="chip" onclick="selectMetal('silver', 0.925, '925 Sterling', this)">925 Silber</button>
+          <button class="chip" onclick="selectMetal('silver', 0.999, '999 Feinsilber', this)">999 Silber</button>
+        </div>
+
+        <label style="font-weight:700;font-size:0.86rem;display:block;margin-bottom:4px;">Gewicht in Gramm (g):</label>
+        <input id="metalGrams" class="num-input" type="number" inputmode="decimal" value="10" oninput="calcMetalValue()" style="margin-bottom:8px;" />
+
+        <label style="font-weight:700;font-size:0.8rem;color:var(--muted);display:block;margin-bottom:4px;" id="metalSpotLabel">Richtkurs Feingold (€/g — anpassbar):</label>
+        <input id="metalSpotPrice" class="num-input" type="number" step="0.05" inputmode="decimal" value="85" oninput="saveMetalSpotAndCalc()" style="margin-bottom:8px;" />
+
+        <div id="metalResult"></div>
+      </div>
+
+      <!-- TOOL 3: MEIN FLOHMARKT-KASSENSTURZ -->
+      <div class="card">
+        <h2 style="color:var(--gold);margin-bottom:6px;">📊 Mein Flohmarkt-Kassensturz</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+          Trage deine heutigen Funde ein — dein Handy berechnet live Einsatz, Wert &amp; Gewinn (Offline gespeichert):
+        </p>
+        <div id="kassenSummary" style="margin-bottom:10px;"></div>
+        <input id="ksName" class="search-input" type="text" placeholder="Fundstück (z. B. GUB Spezimatic)" style="margin-bottom:8px;" />
+        <div class="price-row" style="margin-top:0;margin-bottom:8px;">
+          <input id="ksBuy" class="num-input" type="number" inputmode="decimal" placeholder="Bezahlt (€)" style="margin-bottom:0;" />
+          <input id="ksVal" class="num-input" type="number" inputmode="decimal" placeholder="Wert (€)" style="margin-bottom:0;" />
+        </div>
+        <button class="primary-btn" style="margin-top:0;" onclick="addKassenItem()">+ FUND HINZUFÜGEN</button>
+        <div id="kassenList" style="margin-top:12px;"></div>
+      </div>
     </section>
 
     <!-- 6. WO IST FLOHMARKT? (KARTE & TERMINE) -->
