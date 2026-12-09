@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schatzjaeger-uhren-v5';
+const CACHE_NAME = 'schatzjaeger-uhren-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -27,8 +27,16 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First: Always fetch latest version when online (and update cache), fallback to cache when offline!
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
