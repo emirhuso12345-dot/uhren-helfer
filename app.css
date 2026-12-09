@@ -551,6 +551,122 @@ body.light-mode .menu-btn.hero-cam {
   background: linear-gradient(135deg, #FAF3E0 0%, #FFFFFF 100%);
 }
 
+/* ==================== FREEMIUM LOCK & UPCOMING MODULES ==================== */
+.status-banner {
+  background: var(--amber-bg);
+  color: var(--amber-tx);
+  border: 1.5px solid var(--amber-bd);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.status-banner.unlocked {
+  background: var(--green-bg);
+  color: var(--green-tx);
+  border-color: var(--green-bd);
+}
+
+.unlock-mini-btn {
+  background: linear-gradient(135deg, #E3B652, #A87A1F);
+  color: #111622;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.locked-card {
+  background: var(--surface);
+  border: 2px dashed var(--gold);
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  margin: 14px 0;
+}
+
+.locked-card h3 {
+  color: var(--gold);
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.coming-soon-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.soon-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  opacity: 0.82;
+}
+
+.soon-badge {
+  display: inline-block;
+  background: var(--surface-2);
+  color: var(--gold);
+  border: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+.tag-free {
+  display: inline-block;
+  background: var(--green-bg);
+  color: var(--green-tx);
+  border: 1px solid var(--green-bd);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.tag-pro {
+  display: inline-block;
+  background: var(--amber-bg);
+  color: var(--amber-tx);
+  border: 1px solid var(--amber-bd);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.modal-close-btn {
+  background: transparent;
+  color: #CBD5E1;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 12px;
+  width: 100%;
+}
+
 /* Lock Screen */
 .lock-overlay {
   position: fixed;

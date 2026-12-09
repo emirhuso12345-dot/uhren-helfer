@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111622" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Die Schatzjäger — Uhren-Helfer (Flohmarkt App)</title>
+  <title>Die Schatzjäger — Flohmarkt-App &amp; Uhren-Helfer</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -14,20 +14,31 @@
 </head>
 <body>
 
-  <!-- EINMALIGER ZUGANGS-CODE -->
-  <div class="lock-overlay" id="lockOverlay">
+  <!-- FREISCHALT-MODAL (NUR WENN NUTZER PRO-INHALTE FREISCHALTET) -->
+  <div class="lock-overlay hidden" id="unlockModal">
     <div class="lock-card">
       <img src="./icon.svg" alt="Die Schatzjäger" />
-      <h1 style="font-size:1.35rem;margin-bottom:6px;">Die Schatzjäger</h1>
-      <p style="color:#CBD5E1;font-size:0.9rem;margin-bottom:16px;">
-        Willkommen im <strong>Uhren-Helfer</strong>! Gib einmalig deinen persönlichen Zugangs-Code von deiner Etsy-Karte ein:
+      <h1 style="font-size:1.3rem;margin-bottom:6px;">🔓 Uhren-Paket freischalten</h1>
+      <p style="color:#CBD5E1;font-size:0.86rem;margin-bottom:14px;">
+        Schalte alle <strong>35+ Marken</strong>, alle <strong>10 Handbuch-Kapitel</strong>, den <strong>60-Sekunden-Check</strong>, alle <strong>12 Punzen</strong> &amp; den <strong>Gewinn-Rechner</strong> dauerhaft offline frei!
       </p>
-      <input id="accessInput" class="search-input" type="text" placeholder="Zugangs-Code (z. B. SCHATZ2026)" autocomplete="off" style="text-align:center;text-transform:uppercase;font-weight:800;" />
-      <button class="primary-btn" onclick="unlockApp()">APP FREISCHALTEN</button>
+
+      <input id="accessInput" class="search-input" type="text" placeholder="Freischalt-Code eingeben..." autocomplete="off" style="text-align:center;text-transform:uppercase;font-weight:800;" />
+      <button class="primary-btn" onclick="unlockUhrenPaket()">CODE EINLÖSEN &amp; FREISCHALTEN</button>
       <div class="lock-err" id="lockErr"></div>
-      <p style="font-size:0.75rem;color:#94A3B8;margin-top:14px;">
-        Einmal eingegeben, merkt sich dein Handy den Zugang — danach funktioniert alles auch <strong>100 % ohne Internet</strong> auf dem Flohmarkt!
-      </p>
+
+      <div style="border-top:1px solid rgba(231,188,96,0.35);margin-top:14px;padding-top:14px;">
+        <p style="font-size:0.84rem;color:#F7D88B;font-weight:700;margin:0 0 8px 0;">Noch keinen Freischalt-Code?</p>
+        <button class="sec-btn" style="background:#103321;border-color:#22C55E;color:#86EFAC;" onclick="openBuyInfo()">
+          🛒 Uhren-Paket holen (14,99 € — Etsy / Beta-Test)
+        </button>
+        <div id="buyInfoText" style="display:none;font-size:0.82rem;color:#E2E8F0;margin-top:10px;text-align:left;background:#111622;padding:10px;border-radius:8px;border:1px solid rgba(231,188,96,0.35);">
+          <strong>Aktuell im Beta-Start!</strong> Unser offizieller Etsy-Shop startet in Kürze für 14,99 €.<br/>
+          Schreibe <strong>„UHREN-TEST“</strong> unter unser neuestes Video auf <strong>YouTube (@DieSchatzjäger)</strong> — die ersten 10 Tester bekommen den Code kostenlos!
+        </div>
+      </div>
+
+      <button class="modal-close-btn" onclick="closeUnlockModal()">Weiter mit kostenloser Vorschau</button>
     </div>
   </div>
 
@@ -38,7 +49,7 @@
         <img src="./icon.svg" alt="Logo" />
         <div>
           <div class="brand-title">Die Schatzjäger</div>
-          <div class="brand-sub">Flohmarkt Uhren-Helfer</div>
+          <div class="brand-sub">Flohmarkt-App &bull; Uhren</div>
         </div>
       </div>
       <div class="controls">
@@ -48,62 +59,83 @@
       </div>
     </header>
 
-    <div class="offline-bar">✓ Offline-fähig &bull; Funktioniert auf jedem Flohmarkt ohne Internet</div>
+    <div class="offline-bar">✓ Kostenlose App &bull; 100 % Offline auf jedem Flohmarkt</div>
 
     <!-- STARTMENÜ -->
     <main id="screenHome" class="screen active">
-      <h1>Was möchtest du prüfen?</h1>
-      <p style="color:var(--muted);margin-bottom:16px;font-size:0.9rem;">
-        Tippe einfach auf einen der 5 großen Bereiche. Oben rechts kannst du jederzeit die Schrift vergrößern (<strong>A+</strong>) oder auf Hell-Modus (<strong>☀️</strong>) für die Sonne umschalten.
+      <!-- Paket-Status Banner -->
+      <div id="paketBanner" class="status-banner">
+        <span>🔒 <strong>Kostenlose Vorschau</strong> — Uhren-Vollpaket (14,99 €)</span>
+        <button class="unlock-mini-btn" onclick="openUnlockModal()">🔓 Freischalten</button>
+      </div>
+
+      <h1>⌚ Modul 1: Vintage &amp; Antike Uhren</h1>
+      <p style="color:var(--muted);margin-bottom:14px;font-size:0.88rem;">
+        Nutze die <strong>4x Kamera-Lupe</strong> &amp; die Vorschau komplett kostenlos — oder schalte das gesamte Experten-Paket einmalig frei.
       </p>
 
       <button class="menu-btn hero-cam" onclick="openCameraScreen()">
         <span class="menu-icon">📷</span>
         <span>
-          <span class="menu-title">Kamera-Lupe &amp; Uhren-Scanner</span>
-          <span class="menu-desc">4x Digital-Lupe, Foto einfrieren &amp; sofort Marken- &amp; Gewinn-Check (Offline!)</span>
+          <span class="menu-title">Kamera-Lupe &amp; Uhren-Scanner <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc">4x Digital-Lupe, Foto einfrieren &amp; sofort Marken- &amp; Gewinn-Check</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenBrands')">
         <span class="menu-icon">🔍</span>
         <span>
-          <span class="menu-title">Marken-Check (35+ Marken)</span>
-          <span class="menu-desc">Marke eintippen → sofort Kaufziel, eBay-Wert &amp; Fallen sehen</span>
-        </span>
-      </button>
-
-      <button class="menu-btn" onclick="showScreen('screenCheck')">
-        <span class="menu-icon">⏱️</span>
-        <span>
-          <span class="menu-title">60-Sekunden-Check</span>
-          <span class="menu-desc">6 einfache Ja/Nein-Fragen → sofortiges Kaufen/Lassen-Urteil</span>
-        </span>
-      </button>
-
-      <button class="menu-btn" onclick="showScreen('screenPunzen')">
-        <span class="menu-icon">🏅</span>
-        <span>
-          <span class="menu-title">Punzen- &amp; Symbol-Check</span>
-          <span class="menu-desc">585, 750, 800, 20µ Plaqué, Omega-Ω, Certina, IWC &amp; Rado</span>
-        </span>
-      </button>
-
-      <button class="menu-btn" onclick="showScreen('screenCalc')">
-        <span class="menu-icon">💶</span>
-        <span>
-          <span class="menu-title">Gewinn- &amp; Verhandlungs-Rechner</span>
-          <span class="menu-desc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
+          <span class="menu-title">Marken-Check (35+ Marken) <span class="tag-pro" id="badgeBrands">3 GRATIS</span></span>
+          <span class="menu-desc">Marke eintippen → Kaufziel, eBay-„Verkauft“-Wert &amp; Fälschungs-Tricks</span>
         </span>
       </button>
 
       <button class="menu-btn" onclick="showScreen('screenHandbook')">
         <span class="menu-icon">📖</span>
         <span>
-          <span class="menu-title">Komplettes Handbuch lesen</span>
-          <span class="menu-desc">Alle 10 Kapitel + „Müll oder Wertvoll?“ Praxis-Tests offline</span>
+          <span class="menu-title">E-Book im App lesen (10 Kapitel) <span class="tag-pro" id="badgeBook">2 GRATIS</span></span>
+          <span class="menu-desc">Komplettes Praxis-Handbuch + „Müll oder Wertvoll?“ Tests offline</span>
         </span>
       </button>
+
+      <button class="menu-btn" onclick="showScreen('screenPunzen')">
+        <span class="menu-icon">🏅</span>
+        <span>
+          <span class="menu-title">Punzen- &amp; Symbol-Check <span class="tag-pro" id="badgePunzen">2 GRATIS</span></span>
+          <span class="menu-desc">585, 750, 800, 20µ Plaqué, Omega-Ω, Certina, IWC &amp; Rado</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenCheck')">
+        <span class="menu-icon">⏱️</span>
+        <span>
+          <span class="menu-title">60-Sekunden-Check <span class="tag-pro" id="badgeCheck">PRO</span></span>
+          <span class="menu-desc">6 einfache Ja/Nein-Fragen → sofortiges Kaufen/Lassen-Urteil</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenCalc')">
+        <span class="menu-icon">💶</span>
+        <span>
+          <span class="menu-title">Gewinn- &amp; Verhandlungs-Rechner <span class="tag-pro" id="badgeCalc">PRO</span></span>
+          <span class="menu-desc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
+        </span>
+      </button>
+
+      <!-- ZUKÜNFTIGE MODULE IN DER SELBEN APP -->
+      <h2 style="margin-top:22px;color:var(--gold);font-size:1.05rem;">Weitere Flohmarkt-Module (In Vorbereitung)</h2>
+      <div class="coming-soon-grid">
+        <div class="soon-card">
+          <div class="soon-badge">Bald verfügbar</div>
+          <div style="font-family:Georgia,serif;font-weight:700;font-size:1rem;margin-bottom:4px;">🪙 Modul 2: Münzen</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Kaiserreich, DM/Euro-Fehlprägungen, Silber &amp; Gold-Werte.</div>
+        </div>
+        <div class="soon-card">
+          <div class="soon-badge">Bald verfügbar</div>
+          <div style="font-family:Georgia,serif;font-weight:700;font-size:1rem;margin-bottom:4px;">🏺 Modul 3: Antikes</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Porzellan-Bodenmarken, 800er Silber, Bronze &amp; Kunst.</div>
+        </div>
+      </div>
     </main>
 
     <!-- 0. KAMERA-LUPE & OFFLINE SCANNER -->
@@ -111,7 +143,7 @@
       <button class="back-btn" onclick="closeCameraAndGoHome()">← Zurück zum Hauptmenü</button>
       <h1>📷 Kamera-Lupe &amp; Uhren-Scanner</h1>
       <p style="color:var(--muted);font-size:0.88rem;margin-bottom:10px;">
-        Halte die Kamera ruhig über Zifferblatt oder Boden, zoome auf <strong>2x–4x</strong> und friere das Bild ein — funktioniert <strong>100 % ohne Internet</strong>!
+        Zoome auf <strong>2x–4x</strong>, friere das Bild scharf ein und prüfe Marke oder Punze sofort — <strong>100 % offline</strong>!
       </p>
 
       <div class="cam-stage" id="camStage">
@@ -152,7 +184,7 @@
           <button class="chip" onclick="quickCamMatch('800')">800 Silber</button>
           <button class="chip" onclick="quickCamMatch('20µ')">20µ Plaqué</button>
         </div>
-        <label style="font-weight:700;font-size:0.86rem;display:block;margin-bottom:5px;">Optional: Was verlangt der Verkäufer? (€ — für sofortige Gewinn-Prüfung)</label>
+        <label style="font-weight:700;font-size:0.86rem;display:block;margin-bottom:5px;">Optional: Was verlangt der Verkäufer? (€ — für Gewinn-Check)</label>
         <input id="camAskPrice" class="num-input" type="number" inputmode="decimal" placeholder="z. B. 45" oninput="runOfflineScanMatch()" style="margin-bottom:4px;" />
       </div>
 
@@ -178,10 +210,13 @@
     <section id="screenCheck" class="screen">
       <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
       <h1>⏱️ 60-Sekunden-Check</h1>
-      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">Prüfe die Uhr am Stand Schritt für Schritt:</p>
-      <div id="checkList"></div>
-      <div id="checkVerdict"></div>
-      <button class="primary-btn" onclick="resetCheck()">NEUE UHR PRÜFEN (ZURÜCKSETZEN)</button>
+      <div id="checkLockedWrap"></div>
+      <div id="checkUnlockedWrap">
+        <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">Prüfe die Uhr am Stand Schritt für Schritt:</p>
+        <div id="checkList"></div>
+        <div id="checkVerdict"></div>
+        <button class="primary-btn" onclick="resetCheck()">NEUE UHR PRÜFEN (ZURÜCKSETZEN)</button>
+      </div>
     </section>
 
     <!-- 3. PUNZEN-CHECK -->
@@ -197,29 +232,32 @@
     <section id="screenCalc" class="screen">
       <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
       <h1>💶 Gewinn-Rechner</h1>
-      <div class="card">
-        <label style="font-weight:700;display:block;margin-bottom:6px;">Was verlangt der Verkäufer? (€)</label>
-        <input id="calcAsk" class="num-input" type="number" inputmode="decimal" value="40" oninput="calcProfit()" />
+      <div id="calcLockedWrap"></div>
+      <div id="calcUnlockedWrap">
+        <div class="card">
+          <label style="font-weight:700;display:block;margin-bottom:6px;">Was verlangt der Verkäufer? (€)</label>
+          <input id="calcAsk" class="num-input" type="number" inputmode="decimal" value="40" oninput="calcProfit()" />
 
-        <label style="font-weight:700;display:block;margin-bottom:6px;">Realer eBay-„Verkauft“-Wert? (€)</label>
-        <input id="calcEbay" class="num-input" type="number" inputmode="decimal" value="200" oninput="calcProfit()" />
+          <label style="font-weight:700;display:block;margin-bottom:6px;">Realer eBay-„Verkauft“-Wert? (€)</label>
+          <input id="calcEbay" class="num-input" type="number" inputmode="decimal" value="200" oninput="calcProfit()" />
 
-        <label style="font-weight:700;display:block;margin-bottom:8px;">Zustand / Geschätzter Aufwand:</label>
-        <div class="chips" id="repairChips">
-          <button class="chip active" onclick="setRepair(0, this)">Läuft sauber (0 €)</button>
-          <button class="chip" onclick="setRepair(15, this)">Glas + Band (15 €)</button>
-          <button class="chip" onclick="setRepair(180, this)">Defekt Handaufzug (~180 €)</button>
-          <button class="chip" onclick="setRepair(250, this)">Defekt Automatik (~250 €)</button>
-          <button class="chip" onclick="setRepair(450, this)">Defekt Chrono (~450 €)</button>
+          <label style="font-weight:700;display:block;margin-bottom:8px;">Zustand / Geschätzter Aufwand:</label>
+          <div class="chips" id="repairChips">
+            <button class="chip active" onclick="setRepair(0, this)">Läuft sauber (0 €)</button>
+            <button class="chip" onclick="setRepair(15, this)">Glas + Band (15 €)</button>
+            <button class="chip" onclick="setRepair(180, this)">Defekt Handaufzug (~180 €)</button>
+            <button class="chip" onclick="setRepair(250, this)">Defekt Automatik (~250 €)</button>
+            <button class="chip" onclick="setRepair(450, this)">Defekt Chrono (~450 €)</button>
+          </div>
         </div>
+        <div id="calcResult"></div>
       </div>
-      <div id="calcResult"></div>
     </section>
 
     <!-- 5. HANDBUCH -->
     <section id="screenHandbook" class="screen">
       <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
-      <h1>📖 Das Praxis-Handbuch</h1>
+      <h1>📖 E-Book: Vintage &amp; Antike Uhren</h1>
       <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Tippe auf ein Kapitel zum Aufklappen. Oben rechts kannst du die Schrift mit <strong>A+</strong> vergrößern!</p>
       <div id="handbookList"></div>
     </section>

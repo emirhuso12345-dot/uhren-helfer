@@ -1,10 +1,23 @@
-// Die Schatzjäger — Uhren-Helfer App Logik (Offline PWA)
-const ACCESS_CODE = "SCHATZ2026"; // Hier kannst du den Zugangs-Code jederzeit in 1 Zeile ändern!
+// Die Schatzjäger — Flohmarkt-App v3.0 (Kostenlose App + Freischaltbare E-Book-Pakete)
+// Gültige Freischalt-Codes für das Uhren-Paket (kannst du jederzeit hier erweitern/ändern!):
+const UHREN_CODES = ["SCHATZ2026", "UHREN2026", "BETA2026"];
+
+// Wenn dein Etsy-Shop live ist, trage hier einfach deinen Etsy-Link ein:
+const ETSY_UHREN_LINK = ""; // z. B. "https://dieschatzjaeger.etsy.com/listing/..."
+
+// Kostenlose Vorschau-Grenzen (Free-Nutzer sehen diese Inhalte sofort gratis!):
+const FREE_BRAND_NAMES = ["GUB Glashütte", "Ruhla (UMF 24)", "Junghans"];
+const FREE_PUNZEN_IDS = ["585", "plaque"];
+const FREE_CHAPTER_COUNT = 2; // Kapitel 00 & 01 gratis lesbar!
 
 let currentFontScale = parseFloat(localStorage.getItem("sj_font_scale") || "1");
 let currentBrandCat = "all";
 let checkAnswers = {};
 let selectedRepairCost = 0;
+
+function isUhrenUnlocked() {
+  return localStorage.getItem("sj_uhren_unlocked") === "true" || localStorage.getItem("sj_unlocked") === "true";
+}
 
 function applyFontScale() {
   document.documentElement.style.setProperty("--font-scale", currentFontScale);
@@ -29,25 +42,89 @@ function showScreen(id) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
-/* ==================== ACCESS CODE GATE ==================== */
-function checkLock() {
-  if (localStorage.getItem("sj_unlocked") === "true") {
-    document.getElementById("lockOverlay").classList.add("hidden");
+/* ==================== FREEMIUM UNLOCK MODAL ==================== */
+function openUnlockModal() {
+  document.getElementById("lockErr").textContent = "";
+  document.getElementById("unlockModal").classList.remove("hidden");
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlockModal").classList.add("hidden");
+}
+
+function openBuyInfo() {
+  if (ETSY_UHREN_LINK) {
+    window.open(ETSY_UHREN_LINK, "_blank");
+  } else {
+    const box = document.getElementById("buyInfoText");
+    box.style.display = box.style.display === "none" ? "block" : "none";
   }
 }
 
-function unlockApp() {
+function unlockUhrenPaket() {
   const input = document.getElementById("accessInput").value.trim().toUpperCase();
-  if (input === ACCESS_CODE) {
-    localStorage.setItem("sj_unlocked", "true");
-    document.getElementById("lockOverlay").classList.add("hidden");
+  if (UHREN_CODES.includes(input)) {
+    localStorage.setItem("sj_uhren_unlocked", "true");
+    closeUnlockModal();
+    refreshAllUI();
+    alert("🎉 Herzlichen Glückwunsch! Das komplette Uhren-Paket (35+ Marken, 10 Kapitel, Check, Punzen & Rechner) ist jetzt dauerhaft offline freigeschaltet!");
   } else {
-    document.getElementById("lockErr").textContent = "Falscher Code. Schau auf deine Etsy-Zugangskarte (z. B. SCHATZ2026).";
+    document.getElementById("lockErr").textContent = "Ungültiger Code. Prüfe deine Etsy- oder Flohmarkt-Geschenkkarte.";
   }
+}
+
+function renderUnlockCTA(title, desc) {
+  return `
+    <div class="locked-card">
+      <h3>🔒 ${title}</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">${desc}</p>
+      <button class="primary-btn" style="margin-top:0;" onclick="openUnlockModal()">🔓 Uhren-Paket freischalten (14,99 € / Code)</button>
+    </div>`;
+}
+
+function updatePaketStatusUI() {
+  const unlocked = isUhrenUnlocked();
+  const banner = document.getElementById("paketBanner");
+  if (unlocked) {
+    banner.className = "status-banner unlocked";
+    banner.innerHTML = `<span>✅ <strong>Uhren-Vollpaket freigeschaltet!</strong> Alle 35+ Marken &amp; 10 Kapitel aktiv (Offline)</span>`;
+    ["badgeBrands", "badgeBook", "badgePunzen", "badgeCheck", "badgeCalc"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.className = "tag-free";
+        el.textContent = "AKTIV ✓";
+      }
+    });
+  } else {
+    banner.className = "status-banner";
+    banner.innerHTML = `<span>🔒 <strong>Kostenlose Vorschau</strong> — Uhren-Vollpaket (14,99 €)</span><button class="unlock-mini-btn" onclick="openUnlockModal()">🔓 Freischalten</button>`;
+  }
+
+  // Gate 60-Sekunden-Check & Gewinn-Rechner
+  document.getElementById("checkLockedWrap").innerHTML = unlocked
+    ? ""
+    : renderUnlockCTA("60-Sekunden-Check (Im Uhren-Paket)", "Beantworte 6 einfache Ja/Nein-Fragen am Flohmarkt-Stand und erhalte sofort das Kaufen/Lassen-Urteil.");
+  document.getElementById("checkUnlockedWrap").style.display = unlocked ? "block" : "none";
+
+  document.getElementById("calcLockedWrap").innerHTML = unlocked
+    ? ""
+    : renderUnlockCTA("Gewinn- & Verhandlungs-Rechner (Im Uhren-Paket)", "Berechne in 3 Sekunden deinen echten Netto-Gewinn nach eBay-Gebühren und Reparaturkosten.");
+  document.getElementById("calcUnlockedWrap").style.display = unlocked ? "block" : "none";
+}
+
+function refreshAllUI() {
+  updatePaketStatusUI();
+  renderBrands();
+  renderCheck();
+  renderPunzen();
+  renderHandbook();
+  calcProfit();
+  runOfflineScanMatch();
 }
 
 /* ==================== 1. MARKEN-CHECK ==================== */
 function renderBrands() {
+  const unlocked = isUhrenUnlocked();
   const q = document.getElementById("brandSearch").value.trim().toLowerCase();
   const list = document.getElementById("brandList");
   const filtered = BRANDS_DATA.filter((b) => {
@@ -65,23 +142,48 @@ function renderBrands() {
     return;
   }
 
-  list.innerHTML = filtered
-    .map(
-      (b) => `
-    <div class="card">
-      <div class="card-head">
-        <span class="card-name">${b.name}</span>
-        <span class="card-origin">${b.origin}</span>
-      </div>
-      <div style="font-size:0.9rem;"><strong>Modelle:</strong> ${b.models}</div>
-      <div class="price-row">
-        <div class="pill-green">Kaufziel:<br/>${b.buy}</div>
-        <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
-      </div>
-      <div class="pill-red">💡 ${b.tip}</div>
-    </div>`
-    )
-    .join("");
+  let html = "";
+  let lockedCount = 0;
+
+  filtered.forEach((b) => {
+    const isFree = FREE_BRAND_NAMES.includes(b.name);
+    if (unlocked || isFree) {
+      html += `
+      <div class="card">
+        <div class="card-head">
+          <span class="card-name">${b.name}${!unlocked ? ' <span class="tag-free">GRATIS</span>' : ""}</span>
+          <span class="card-origin">${b.origin}</span>
+        </div>
+        <div style="font-size:0.9rem;"><strong>Modelle:</strong> ${b.models}</div>
+        <div class="price-row">
+          <div class="pill-green">Kaufziel:<br/>${b.buy}</div>
+          <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
+        </div>
+        <div class="pill-red">💡 ${b.tip}</div>
+      </div>`;
+    } else {
+      lockedCount++;
+      if (lockedCount <= 5) {
+        html += `
+        <div class="card" style="opacity:0.78;cursor:pointer;" onclick="openUnlockModal()">
+          <div class="card-head" style="border-bottom:none;padding-bottom:0;margin-bottom:4px;">
+            <span class="card-name">🔒 ${b.name}</span>
+            <span class="card-origin">${b.origin}</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--muted);">Kaufziel, eBay-Wert &amp; Fälschungs-Tricks im Uhren-Paket freischalten →</div>
+        </div>`;
+      }
+    }
+  });
+
+  if (!unlocked && lockedCount > 0) {
+    html += renderUnlockCTA(
+      `+${lockedCount} weitere Top-Marken gesperrt`,
+      "Schalte Omega, IWC, Tudor, Certina DS, Tissot, Longines, Heuer, Rado, Seiko, Poljot & 20+ Geheimtipps sofort frei!"
+    );
+  }
+
+  list.innerHTML = html;
 }
 
 function setBrandCat(cat, btn) {
@@ -130,7 +232,6 @@ function updateCheckVerdict() {
     return;
   }
 
-  // Check for instant K.O. red flags
   for (const q of CHECK_QUESTIONS) {
     if (q.ko && checkAnswers[q.id] && checkAnswers[q.id] !== q.good) {
       box.innerHTML = `<div class="verdict-box verdict-red"><h2>🔴 SOFORT LIEGEN LASSEN!</h2>K.O.-Kriterium erkannt (Fake- oder Wasserschaden-Falle). Spare dir das Geld!</div>`;
@@ -159,16 +260,30 @@ function updateCheckVerdict() {
 
 /* ==================== 3. PUNZEN-CHECK ==================== */
 function renderPunzen() {
+  const unlocked = isUhrenUnlocked();
   const grid = document.getElementById("punzenGrid");
-  grid.innerHTML = PUNZEN_DATA.map(
-    (p) => `<button class="punze-btn" id="pbtn_${p.id}" onclick="selectPunze('${p.id}')">${p.label}</button>`
-  ).join("");
+  grid.innerHTML = PUNZEN_DATA.map((p) => {
+    const allowed = unlocked || FREE_PUNZEN_IDS.includes(p.id);
+    return `<button class="punze-btn" id="pbtn_${p.id}" onclick="selectPunze('${p.id}')">${allowed ? "" : "🔒 "}${p.label}</button>`;
+  }).join("");
   selectPunze("585");
 }
 
 function selectPunze(id) {
+  const unlocked = isUhrenUnlocked();
+  const allowed = unlocked || FREE_PUNZEN_IDS.includes(id);
   document.querySelectorAll(".punze-btn").forEach((b) => b.classList.remove("active"));
-  document.getElementById("pbtn_" + id).classList.add("active");
+  const btn = document.getElementById("pbtn_" + id);
+  if (btn) btn.classList.add("active");
+
+  if (!allowed) {
+    document.getElementById("punzeResult").innerHTML = renderUnlockCTA(
+      "Punze & Geheim-Symbol im Uhren-Paket",
+      "Schalte alle 12 Gold-, Silber- & geheimen Marken-Symbole (Omega Ω, Certina Schildkröte, IWC Fisch, Rado Anker) sofort frei!"
+    );
+    return;
+  }
+
   const p = PUNZEN_DATA.find((x) => x.id === id);
   const cls = p.status === "green" ? "verdict-green" : p.status === "amber" ? "verdict-amber" : "verdict-red";
   document.getElementById("punzeResult").innerHTML = `
@@ -222,15 +337,33 @@ function calcProfit() {
 
 /* ==================== 5. HANDBUCH (10 KAPITEL) ==================== */
 function renderHandbook() {
+  const unlocked = isUhrenUnlocked();
   const wrap = document.getElementById("handbookList");
-  wrap.innerHTML = HANDBOOK_CHAPTERS.map(
-    (ch, idx) => `
-    <button class="chapter-btn" onclick="toggleChapter(${idx})">
-      <span>${ch.title}</span>
-      <span id="chArrow_${idx}">▼</span>
-    </button>
-    <div class="chapter-body" id="chBody_${idx}">${ch.html}</div>`
-  ).join("");
+  let html = HANDBOOK_CHAPTERS.map((ch, idx) => {
+    const allowed = unlocked || idx < FREE_CHAPTER_COUNT;
+    if (allowed) {
+      return `
+      <button class="chapter-btn" onclick="toggleChapter(${idx})">
+        <span>${ch.title}${!unlocked ? ' <span class="tag-free">GRATIS</span>' : ""}</span>
+        <span id="chArrow_${idx}">▼</span>
+      </button>
+      <div class="chapter-body" id="chBody_${idx}">${ch.html}</div>`;
+    } else {
+      return `
+      <button class="chapter-btn" style="opacity:0.78;" onclick="openUnlockModal()">
+        <span>🔒 ${ch.title}</span>
+        <span style="color:var(--gold);font-size:0.8rem;">Freischalten</span>
+      </button>`;
+    }
+  }).join("");
+
+  if (!unlocked) {
+    html += renderUnlockCTA(
+      "Alle 10 Kapitel + Praxis-Tests lesen",
+      "Schalte das komplette E-Book direkt hier in der App frei — mit großer Schrift (A+) und 100 % offline lesbar!"
+    );
+  }
+  wrap.innerHTML = html;
 }
 
 function toggleChapter(idx) {
@@ -276,10 +409,8 @@ function setCamZoom(z, btn) {
   camZoom = z;
   document.querySelectorAll(".cam-zoom-bar .chip").forEach((c) => c.classList.remove("active"));
   btn.classList.add("active");
-  const v = document.getElementById("camVideo");
-  const c = document.getElementById("camCanvas");
-  v.style.transform = `scale(${z})`;
-  c.style.transform = `scale(${z})`;
+  document.getElementById("camVideo").style.transform = `scale(${z})`;
+  document.getElementById("camCanvas").style.transform = `scale(${z})`;
 }
 
 async function handleCamPrimary() {
@@ -289,12 +420,10 @@ async function handleCamPrimary() {
   const placeholder = document.getElementById("camPlaceholder");
   const btn = document.getElementById("camActionBtn");
 
-  // If currently live -> freeze crisp photo!
   if (camStream && !camFrozen) {
     canvas.width = video.videoWidth || 800;
     canvas.height = video.videoHeight || 600;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
     video.style.display = "none";
     canvas.style.display = "block";
     canvas.style.transform = `scale(${camZoom})`;
@@ -305,7 +434,6 @@ async function handleCamPrimary() {
     return;
   }
 
-  // Start rear camera
   camFrozen = false;
   canvas.style.display = "none";
   placeholder.textContent = "Kamera wird gestartet...";
@@ -370,6 +498,7 @@ function extractAvgEuro(str) {
 }
 
 function runOfflineScanMatch() {
+  const unlocked = isUhrenUnlocked();
   const q = document.getElementById("camMatchInput").value.trim().toLowerCase();
   const ask = parseFloat(document.getElementById("camAskPrice").value) || 0;
   const out = document.getElementById("camMatchResult");
@@ -379,65 +508,59 @@ function runOfflineScanMatch() {
     return;
   }
 
-  // Match Punzen first
   const punzenHits = PUNZEN_DATA.filter(
     (p) => p.label.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
   );
-
-  // Match Brands
   const brandHits = BRANDS_DATA.filter(
     (b) => b.name.toLowerCase().includes(q) || b.models.toLowerCase().includes(q)
   );
 
   if (punzenHits.length === 0 && brandHits.length === 0) {
-    out.innerHTML = `<div class="card"><strong>Kein direkter Treffer für „${q}“.</strong><br/>Tipp: Probiere nur 2–3 Buchstaben (z. B. „Gla“, „Jun“, „Cer“) oder prüfe die Uhr mit dem <strong>⏱️ 60-Sekunden-Check</strong>!</div>`;
+    out.innerHTML = `<div class="card"><strong>Kein direkter Treffer für „${q}“.</strong><br/>Tipp: Probiere 2–3 Buchstaben (z. B. „Gla“, „Jun“, „585“).</div>`;
     return;
   }
 
   let html = "";
 
   if (punzenHits.length > 0) {
-    html += punzenHits
-      .slice(0, 2)
-      .map((p) => {
-        const cls = p.status === "green" ? "verdict-green" : p.status === "amber" ? "verdict-amber" : "verdict-red";
-        return `<div class="verdict-box ${cls}" style="text-align:left;margin-top:0;">
-          <h2>🏅 Punze: ${p.title}</h2>
-          <p style="margin:0;font-weight:500;">${p.text}</p>
-        </div>`;
-      })
-      .join("");
+    html += punzenHits.slice(0, 2).map((p) => {
+      if (!unlocked && !FREE_PUNZEN_IDS.includes(p.id)) {
+        return renderUnlockCTA(`Treffer gefunden: ${p.label}`, "Schalte das Uhren-Paket frei, um sofort zu sehen, ob dieser Stempel echtes Edelmetall oder eine Falle ist!");
+      }
+      const cls = p.status === "green" ? "verdict-green" : p.status === "amber" ? "verdict-amber" : "verdict-red";
+      return `<div class="verdict-box ${cls}" style="text-align:left;margin-top:0;"><h2>🏅 Punze: ${p.title}</h2><p style="margin:0;font-weight:500;">${p.text}</p></div>`;
+    }).join("");
   }
 
   if (brandHits.length > 0) {
-    html += brandHits
-      .slice(0, 3)
-      .map((b) => {
-        let profitHtml = "";
-        if (ask > 0) {
-          const avgSell = extractAvgEuro(b.sell);
-          if (avgSell > 0) {
-            const estNet = Math.round(avgSell * 0.85) - ask;
-            const pCls = estNet >= 45 ? "pill-green" : estNet >= 15 ? "pill-amber" : "pill-red";
-            const pLabel = estNet >= 45 ? `🟢 TOP-CHANCE! Geschätzter Gewinn (laufend): ca. +${estNet} €` : estNet >= 15 ? `🟡 KNAPP (ca. +${estNet} €) — weiter verhandeln!` : `🔴 ZU TEUER bei ${ask} € (geschätzt ${estNet} €) — liegen lassen oder massiv handeln!`;
-            profitHtml = `<div class="${pCls}" style="margin-top:10px;">${pLabel}</div>`;
-          }
+    html += brandHits.slice(0, 3).map((b) => {
+      if (!unlocked && !FREE_BRAND_NAMES.includes(b.name)) {
+        return renderUnlockCTA(`Marke erkannt: ${b.name} (${b.origin})`, "Schalte das Uhren-Paket frei, um sofort Kaufziel, eBay-„Verkauft“-Wert, Gewinn-Prüfung & Fälschungs-Tricks zu sehen!");
+      }
+      let profitHtml = "";
+      if (ask > 0) {
+        const avgSell = extractAvgEuro(b.sell);
+        if (avgSell > 0) {
+          const estNet = Math.round(avgSell * 0.85) - ask;
+          const pCls = estNet >= 45 ? "pill-green" : estNet >= 15 ? "pill-amber" : "pill-red";
+          const pLabel = estNet >= 45 ? `🟢 TOP-CHANCE! Geschätzter Gewinn (laufend): ca. +${estNet} €` : estNet >= 15 ? `🟡 KNAPP (ca. +${estNet} €) — weiter verhandeln!` : `🔴 ZU TEUER bei ${ask} € (geschätzt ${estNet} €) — liegen lassen oder massiv handeln!`;
+          profitHtml = `<div class="${pCls}" style="margin-top:10px;">${pLabel}</div>`;
         }
-        return `<div class="card">
-          <div class="card-head">
-            <span class="card-name">⌚ ${b.name}</span>
-            <span class="card-origin">${b.origin}</span>
-          </div>
-          <div style="font-size:0.9rem;"><strong>Gesuchte Modelle:</strong> ${b.models}</div>
-          <div class="price-row">
-            <div class="pill-green">Flohmarkt-Kaufziel:<br/>${b.buy}</div>
-            <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
-          </div>
-          ${profitHtml}
-          <div class="pill-red">💡 Trick &amp; Warnung: ${b.tip}</div>
-        </div>`;
-      })
-      .join("");
+      }
+      return `<div class="card">
+        <div class="card-head">
+          <span class="card-name">⌚ ${b.name}</span>
+          <span class="card-origin">${b.origin}</span>
+        </div>
+        <div style="font-size:0.9rem;"><strong>Gesuchte Modelle:</strong> ${b.models}</div>
+        <div class="price-row">
+          <div class="pill-green">Flohmarkt-Kaufziel:<br/>${b.buy}</div>
+          <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
+        </div>
+        ${profitHtml}
+        <div class="pill-red">💡 Trick &amp; Warnung: ${b.tip}</div>
+      </div>`;
+    }).join("");
   }
 
   out.innerHTML = html;
@@ -450,14 +573,8 @@ window.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("light-mode");
     document.getElementById("themeBtn").textContent = "🌙";
   }
-  checkLock();
-  renderBrands();
-  renderCheck();
-  renderPunzen();
-  renderHandbook();
-  calcProfit();
+  refreshAllUI();
 
-  // Register Offline PWA Service Worker
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
