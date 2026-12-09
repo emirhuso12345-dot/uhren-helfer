@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schatzjaeger-uhren-v6';
+const CACHE_NAME = 'schatzjaeger-uhren-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,9 @@ const ASSETS = [
   './data.js',
   './app.js',
   './manifest.json',
-  './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo-round.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,7 +27,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First: Always fetch latest version when online (and update cache), fallback to cache when offline!
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
