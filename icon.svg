@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#111622"/>
+  <rect x="26" y="26" width="460" height="460" rx="86" fill="none" stroke="#C89B3C" stroke-width="10"/>
+  <!-- Pocket/Wrist Watch Silhouette -->
+  <rect x="228" y="72" width="56" height="36" rx="10" fill="#C89B3C"/>
+  <circle cx="256" cy="272" r="146" fill="#1B2333" stroke="#E7BC60" stroke-width="16"/>
+  <circle cx="256" cy="272" r="118" fill="#FAF6EC"/>
+  <!-- Hour ticks -->
+  <line x1="256" y1="168" x2="256" y2="188" stroke="#111622" stroke-width="8" stroke-linecap="round"/>
+  <line x1="256" y1="356" x2="256" y2="376" stroke="#111622" stroke-width="8" stroke-linecap="round"/>
+  <line x1="152" y1="272" x2="172" y2="272" stroke="#111622" stroke-width="8" stroke-linecap="round"/>
+  <line x1="340" y1="272" x2="360" y2="272" stroke="#111622" stroke-width="8" stroke-linecap="round"/>
+  <!-- Watch hands (10:10 classic) -->
+  <line x1="256" y1="272" x2="202" y2="226" stroke="#111622" stroke-width="14" stroke-linecap="round"/>
+  <line x1="256" y1="272" x2="322" y2="218" stroke="#111622" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="272" r="12" fill="#C89B3C"/>
+</svg>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <meta name="theme-color" content="#111622" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Die Schatzjäger — Uhren-Helfer (Flohmarkt App)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+
+  <!-- EINMALIGER ZUGANGS-CODE -->
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-card">
+      <img src="./icon.svg" alt="Die Schatzjäger" />
+      <h1 style="font-size:1.35rem;margin-bottom:6px;">Die Schatzjäger</h1>
+      <p style="color:#CBD5E1;font-size:0.9rem;margin-bottom:16px;">
+        Willkommen im <strong>Uhren-Helfer</strong>! Gib einmalig deinen persönlichen Zugangs-Code von deiner Etsy-Karte ein:
+      </p>
+      <input id="accessInput" class="search-input" type="text" placeholder="Zugangs-Code (z. B. SCHATZ2026)" autocomplete="off" style="text-align:center;text-transform:uppercase;font-weight:800;" />
+      <button class="primary-btn" onclick="unlockApp()">APP FREISCHALTEN</button>
+      <div class="lock-err" id="lockErr"></div>
+      <p style="font-size:0.75rem;color:#94A3B8;margin-top:14px;">
+        Einmal eingegeben, merkt sich dein Handy den Zugang — danach funktioniert alles auch <strong>100 % ohne Internet</strong> auf dem Flohmarkt!
+      </p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-wrap" onclick="showScreen('screenHome')" style="cursor:pointer;">
+        <img src="./icon.svg" alt="Logo" />
+        <div>
+          <div class="brand-title">Die Schatzjäger</div>
+          <div class="brand-sub">Flohmarkt Uhren-Helfer</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" onclick="changeFont(-0.1)" title="Schrift kleiner">A-</button>
+        <button class="ctrl-btn" onclick="changeFont(0.1)" title="Schrift größer">A+</button>
+        <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()" title="Hell/Dunkel für Sonne">☀️</button>
+      </div>
+    </header>
+
+    <div class="offline-bar">✓ Offline-fähig &bull; Funktioniert auf jedem Flohmarkt ohne Internet</div>
+
+    <!-- STARTMENÜ -->
+    <main id="screenHome" class="screen active">
+      <h1>Was möchtest du prüfen?</h1>
+      <p style="color:var(--muted);margin-bottom:16px;font-size:0.9rem;">
+        Tippe einfach auf einen der 5 großen Bereiche. Oben rechts kannst du jederzeit die Schrift vergrößern (<strong>A+</strong>) oder auf Hell-Modus (<strong>☀️</strong>) für die Sonne umschalten.
+      </p>
+
+      <button class="menu-btn" onclick="showScreen('screenBrands')">
+        <span class="menu-icon">🔍</span>
+        <span>
+          <span class="menu-title">Marken-Check (35+ Marken)</span>
+          <span class="menu-desc">Marke eintippen → sofort Kaufziel, eBay-Wert &amp; Fallen sehen</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenCheck')">
+        <span class="menu-icon">⏱️</span>
+        <span>
+          <span class="menu-title">60-Sekunden-Check</span>
+          <span class="menu-desc">6 einfache Ja/Nein-Fragen → sofortiges Kaufen/Lassen-Urteil</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenPunzen')">
+        <span class="menu-icon">🏅</span>
+        <span>
+          <span class="menu-title">Punzen- &amp; Symbol-Check</span>
+          <span class="menu-desc">585, 750, 800, 20µ Plaqué, Omega-Ω, Certina, IWC &amp; Rado</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenCalc')">
+        <span class="menu-icon">💶</span>
+        <span>
+          <span class="menu-title">Gewinn- &amp; Verhandlungs-Rechner</span>
+          <span class="menu-desc">Rechnet Gebühren &amp; Reparatur ab → dein max. Flohmarkt-Gebot</span>
+        </span>
+      </button>
+
+      <button class="menu-btn" onclick="showScreen('screenHandbook')">
+        <span class="menu-icon">📖</span>
+        <span>
+          <span class="menu-title">Komplettes Handbuch lesen</span>
+          <span class="menu-desc">Alle 10 Kapitel + „Müll oder Wertvoll?“ Praxis-Tests offline</span>
+        </span>
+      </button>
+    </main>
+
+    <!-- 1. MARKEN-CHECK -->
+    <section id="screenBrands" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>🔍 Marken-Check (35+ Marken)</h1>
+      <input id="brandSearch" class="search-input" type="search" placeholder="Marke eintippen (z. B. Glashütte, Omega, IWC)..." oninput="renderBrands()" />
+      <div class="chips" id="brandChips">
+        <button class="chip active" onclick="setBrandCat('all', this)">Alle (35+)</button>
+        <button class="chip" onclick="setBrandCat('de', this)">Deutschland</button>
+        <button class="chip" onclick="setBrandCat('ch', this)">Schweiz</button>
+        <button class="chip" onclick="setBrandCat('luxus', this)">Luxus-Jackpots</button>
+        <button class="chip" onclick="setBrandCat('jp', this)">Japan / UdSSR</button>
+      </div>
+      <div id="brandList"></div>
+    </section>
+
+    <!-- 2. 60-SEKUNDEN-CHECK -->
+    <section id="screenCheck" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>⏱️ 60-Sekunden-Check</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">Prüfe die Uhr am Stand Schritt für Schritt:</p>
+      <div id="checkList"></div>
+      <div id="checkVerdict"></div>
+      <button class="primary-btn" onclick="resetCheck()">NEUE UHR PRÜFEN (ZURÜCKSETZEN)</button>
+    </section>
+
+    <!-- 3. PUNZEN-CHECK -->
+    <section id="screenPunzen" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>🏅 Punzen- &amp; Symbol-Check</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">Tippe auf den Stempel oder das Symbol, das du mit der 10x-Lupe siehst:</p>
+      <div class="punzen-grid" id="punzenGrid"></div>
+      <div id="punzeResult"></div>
+    </section>
+
+    <!-- 4. GEWINN-RECHNER -->
+    <section id="screenCalc" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>💶 Gewinn-Rechner</h1>
+      <div class="card">
+        <label style="font-weight:700;display:block;margin-bottom:6px;">Was verlangt der Verkäufer? (€)</label>
+        <input id="calcAsk" class="num-input" type="number" inputmode="decimal" value="40" oninput="calcProfit()" />
+
+        <label style="font-weight:700;display:block;margin-bottom:6px;">Realer eBay-„Verkauft“-Wert? (€)</label>
+        <input id="calcEbay" class="num-input" type="number" inputmode="decimal" value="200" oninput="calcProfit()" />
+
+        <label style="font-weight:700;display:block;margin-bottom:8px;">Zustand / Geschätzter Aufwand:</label>
+        <div class="chips" id="repairChips">
+          <button class="chip active" onclick="setRepair(0, this)">Läuft sauber (0 €)</button>
+          <button class="chip" onclick="setRepair(15, this)">Glas + Band (15 €)</button>
+          <button class="chip" onclick="setRepair(180, this)">Defekt Handaufzug (~180 €)</button>
+          <button class="chip" onclick="setRepair(250, this)">Defekt Automatik (~250 €)</button>
+          <button class="chip" onclick="setRepair(450, this)">Defekt Chrono (~450 €)</button>
+        </div>
+      </div>
+      <div id="calcResult"></div>
+    </section>
+
+    <!-- 5. HANDBUCH -->
+    <section id="screenHandbook" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>📖 Das Praxis-Handbuch</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Tippe auf ein Kapitel zum Aufklappen. Oben rechts kannst du die Schrift mit <strong>A+</strong> vergrößern!</p>
+      <div id="handbookList"></div>
+    </section>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

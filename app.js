@@ -1,0 +1,261 @@
+// Die Schatzjäger — Uhren-Helfer App Logik (Offline PWA)
+const ACCESS_CODE = "SCHATZ2026"; // Hier kannst du den Zugangs-Code jederzeit in 1 Zeile ändern!
+
+let currentFontScale = parseFloat(localStorage.getItem("sj_font_scale") || "1");
+let currentBrandCat = "all";
+let checkAnswers = {};
+let selectedRepairCost = 0;
+
+function applyFontScale() {
+  document.documentElement.style.setProperty("--font-scale", currentFontScale);
+  localStorage.setItem("sj_font_scale", currentFontScale);
+}
+
+function changeFont(delta) {
+  currentFontScale = Math.min(1.35, Math.max(0.85, +(currentFontScale + delta).toFixed(2)));
+  applyFontScale();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light-mode");
+  const isLight = document.body.classList.contains("light-mode");
+  localStorage.setItem("sj_theme", isLight ? "light" : "dark");
+  document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+/* ==================== ACCESS CODE GATE ==================== */
+function checkLock() {
+  if (localStorage.getItem("sj_unlocked") === "true") {
+    document.getElementById("lockOverlay").classList.add("hidden");
+  }
+}
+
+function unlockApp() {
+  const input = document.getElementById("accessInput").value.trim().toUpperCase();
+  if (input === ACCESS_CODE) {
+    localStorage.setItem("sj_unlocked", "true");
+    document.getElementById("lockOverlay").classList.add("hidden");
+  } else {
+    document.getElementById("lockErr").textContent = "Falscher Code. Schau auf deine Etsy-Zugangskarte (z. B. SCHATZ2026).";
+  }
+}
+
+/* ==================== 1. MARKEN-CHECK ==================== */
+function renderBrands() {
+  const q = document.getElementById("brandSearch").value.trim().toLowerCase();
+  const list = document.getElementById("brandList");
+  const filtered = BRANDS_DATA.filter((b) => {
+    const catOk = currentBrandCat === "all" || b.cat === currentBrandCat;
+    const textOk =
+      !q ||
+      b.name.toLowerCase().includes(q) ||
+      b.models.toLowerCase().includes(q) ||
+      b.origin.toLowerCase().includes(q);
+    return catOk && textOk;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="card"><strong>Keine Marke gefunden.</strong><br/>Tipp: Suche nur nach den ersten 3 Buchstaben (z. B. „Gla“, „Jun“, „Cer“).</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered
+    .map(
+      (b) => `
+    <div class="card">
+      <div class="card-head">
+        <span class="card-name">${b.name}</span>
+        <span class="card-origin">${b.origin}</span>
+      </div>
+      <div style="font-size:0.9rem;"><strong>Modelle:</strong> ${b.models}</div>
+      <div class="price-row">
+        <div class="pill-green">Kaufziel:<br/>${b.buy}</div>
+        <div class="pill-amber">eBay „Verkauft“:<br/>${b.sell}</div>
+      </div>
+      <div class="pill-red">💡 ${b.tip}</div>
+    </div>`
+    )
+    .join("");
+}
+
+function setBrandCat(cat, btn) {
+  currentBrandCat = cat;
+  document.querySelectorAll("#brandChips .chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderBrands();
+}
+
+/* ==================== 2. 60-SEKUNDEN-CHECK ==================== */
+function renderCheck() {
+  const container = document.getElementById("checkList");
+  container.innerHTML = CHECK_QUESTIONS.map((q) => {
+    const ans = checkAnswers[q.id];
+    const yesClass = ans === "yes" ? (q.good === "yes" ? "selected-good" : "selected-bad") : "";
+    const noClass = ans === "no" ? (q.good === "no" ? "selected-good" : "selected-bad") : "";
+    return `
+      <div class="card">
+        <div style="color:var(--gold);font-weight:800;font-size:0.85rem;margin-bottom:4px;">${q.step}</div>
+        <div style="font-weight:600;">${q.text}</div>
+        <div class="yn-row">
+          <button class="yn-btn ${yesClass}" onclick="answerCheck('${q.id}','yes')">JA</button>
+          <button class="yn-btn ${noClass}" onclick="answerCheck('${q.id}','no')">NEIN</button>
+        </div>
+      </div>`;
+  }).join("");
+  updateCheckVerdict();
+}
+
+function answerCheck(id, val) {
+  checkAnswers[id] = val;
+  renderCheck();
+}
+
+function resetCheck() {
+  checkAnswers = {};
+  renderCheck();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateCheckVerdict() {
+  const box = document.getElementById("checkVerdict");
+  const answeredCount = Object.keys(checkAnswers).length;
+  if (answeredCount === 0) {
+    box.innerHTML = `<div class="verdict-box verdict-amber"><h2>Bereit für den Check</h2>Tippe oben einfach bei jeder Frage auf JA oder NEIN.</div>`;
+    return;
+  }
+
+  // Check for instant K.O. red flags
+  for (const q of CHECK_QUESTIONS) {
+    if (q.ko && checkAnswers[q.id] && checkAnswers[q.id] !== q.good) {
+      box.innerHTML = `<div class="verdict-box verdict-red"><h2>🔴 SOFORT LIEGEN LASSEN!</h2>K.O.-Kriterium erkannt (Fake- oder Wasserschaden-Falle). Spare dir das Geld!</div>`;
+      return;
+    }
+  }
+
+  let badCount = 0;
+  for (const q of CHECK_QUESTIONS) {
+    if (checkAnswers[q.id] && checkAnswers[q.id] !== q.good) badCount++;
+  }
+
+  if (answeredCount < CHECK_QUESTIONS.length) {
+    box.innerHTML = `<div class="verdict-box verdict-amber"><h2>${answeredCount} von ${CHECK_QUESTIONS.length} geprüft</h2>Beantworte die restlichen Fragen für das klare Urteil.</div>`;
+    return;
+  }
+
+  if (badCount === 0) {
+    box.innerHTML = `<div class="verdict-box verdict-green"><h2>🟢 KAUFEN — STARKER FUND!</h2>Alle 6 Sicherheits-Checks bestanden. Freundlich verhandeln und zuschlagen!</div>`;
+  } else if (badCount === 1) {
+    box.innerHTML = `<div class="verdict-box verdict-amber"><h2>🟡 NUR SEHR GÜNSTIG KAUFEN</h2>1 Mangel erkannt! Preis kräftig herunterhandeln oder im Zweifel liegen lassen.</div>`;
+  } else {
+    box.innerHTML = `<div class="verdict-box verdict-red"><h2>🔴 LIEGEN LASSEN!</h2>Zu viele Mängel (${badCount}) — hohe Gefahr für Verlust oder teure Revision.</div>`;
+  }
+}
+
+/* ==================== 3. PUNZEN-CHECK ==================== */
+function renderPunzen() {
+  const grid = document.getElementById("punzenGrid");
+  grid.innerHTML = PUNZEN_DATA.map(
+    (p) => `<button class="punze-btn" id="pbtn_${p.id}" onclick="selectPunze('${p.id}')">${p.label}</button>`
+  ).join("");
+  selectPunze("585");
+}
+
+function selectPunze(id) {
+  document.querySelectorAll(".punze-btn").forEach((b) => b.classList.remove("active"));
+  document.getElementById("pbtn_" + id).classList.add("active");
+  const p = PUNZEN_DATA.find((x) => x.id === id);
+  const cls = p.status === "green" ? "verdict-green" : p.status === "amber" ? "verdict-amber" : "verdict-red";
+  document.getElementById("punzeResult").innerHTML = `
+    <div class="verdict-box ${cls}" style="text-align:left;">
+      <h2>${p.title}</h2>
+      <p style="margin:0;font-weight:500;">${p.text}</p>
+    </div>`;
+}
+
+/* ==================== 4. GEWINN-RECHNER ==================== */
+function setRepair(cost, btn) {
+  selectedRepairCost = cost;
+  document.querySelectorAll("#repairChips .chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  calcProfit();
+}
+
+function calcProfit() {
+  const ask = parseFloat(document.getElementById("calcAsk").value) || 0;
+  const ebay = parseFloat(document.getElementById("calcEbay").value) || 0;
+  const out = document.getElementById("calcResult");
+
+  if (ebay <= 0) {
+    out.innerHTML = `<div class="verdict-box verdict-amber"><h2>Werte eingeben</h2>Gib den Flohmarkt-Preis und den eBay-„Verkauft“-Wert ein.</div>`;
+    return;
+  }
+
+  const netAfterFees = Math.round(ebay * 0.85);
+  const profit = netAfterFees - selectedRepairCost - ask;
+  const maxFairBuy = Math.max(0, Math.round(netAfterFees - selectedRepairCost - Math.max(25, ebay * 0.2)));
+
+  let cls = "verdict-green";
+  let headline = `🟢 TOP-DEAL! Ca. +${profit} € Gewinn`;
+  if (profit < 15) {
+    cls = "verdict-red";
+    headline = `🔴 NICHT KAUFEN! (${profit >= 0 ? "+" : ""}${profit} €)`;
+  } else if (profit < 45) {
+    cls = "verdict-amber";
+    headline = `🟡 KNAPP — WEITERHANDELN (+${profit} €)`;
+  }
+
+  out.innerHTML = `
+    <div class="verdict-box ${cls}">
+      <h2>${headline}</h2>
+      <div style="font-size:0.9rem;font-weight:500;margin-top:6px;">
+        eBay nach Gebühren (~85%): <strong>${netAfterFees} €</strong> &bull; Reparatur/Aufwand: <strong>${selectedRepairCost} €</strong><br/>
+        <strong>Empfohlenes Maximal-Gebot am Stand: max. ${maxFairBuy} €</strong>
+      </div>
+    </div>`;
+}
+
+/* ==================== 5. HANDBUCH (10 KAPITEL) ==================== */
+function renderHandbook() {
+  const wrap = document.getElementById("handbookList");
+  wrap.innerHTML = HANDBOOK_CHAPTERS.map(
+    (ch, idx) => `
+    <button class="chapter-btn" onclick="toggleChapter(${idx})">
+      <span>${ch.title}</span>
+      <span id="chArrow_${idx}">▼</span>
+    </button>
+    <div class="chapter-body" id="chBody_${idx}">${ch.html}</div>`
+  ).join("");
+}
+
+function toggleChapter(idx) {
+  const body = document.getElementById("chBody_" + idx);
+  const arrow = document.getElementById("chArrow_" + idx);
+  const isOpen = body.classList.toggle("open");
+  arrow.textContent = isOpen ? "▲" : "▼";
+}
+
+/* ==================== INIT ==================== */
+window.addEventListener("DOMContentLoaded", () => {
+  applyFontScale();
+  if (localStorage.getItem("sj_theme") === "light") {
+    document.body.classList.add("light-mode");
+    document.getElementById("themeBtn").textContent = "🌙";
+  }
+  checkLock();
+  renderBrands();
+  renderCheck();
+  renderPunzen();
+  renderHandbook();
+  calcProfit();
+
+  // Register Offline PWA Service Worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+});

@@ -1,0 +1,20 @@
+{
+  "name": "Die Schatzjäger — Uhren-Helfer",
+  "short_name": "Uhren-Helfer",
+  "description": "Dein Flohmarkt-Begleiter für Vintage- & Antike Uhren: 35+ Marken, 60-Sekunden-Check, Punzen, Gewinn-Rechner & Handbuch (Offline).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111622",
+  "theme_color": "#111622",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
