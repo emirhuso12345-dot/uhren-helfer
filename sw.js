@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schatzjaeger-uhren-v4';
+const CACHE_NAME = 'schatzjaeger-uhren-v5';
 const ASSETS = [
   './',
   './index.html',

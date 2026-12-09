@@ -1,6 +1,11 @@
 // Die Schatzjäger — Flohmarkt-App v3.0 (Kostenlose App + Freischaltbare E-Book-Pakete)
-// Gültige Freischalt-Codes für das Uhren-Paket (kannst du jederzeit hier erweitern/ändern!):
-const UHREN_CODES = ["SCHATZ2026", "UHREN2026", "BETA2026"];
+// Gültige Freischalt-Codes für das Uhren-Paket (Flohmarkt FM01-04, YouTube YT01-10, Etsy UHREN2026):
+const UHREN_CODES = [
+  "SCHATZ2026", "UHREN2026", "BETA2026",
+  "FM01-2026", "FM02-2026", "FM03-2026", "FM04-2026",
+  "YT01-2026", "YT02-2026", "YT03-2026", "YT04-2026", "YT05-2026",
+  "YT06-2026", "YT07-2026", "YT08-2026", "YT09-2026", "YT10-2026"
+];
 
 // Wenn dein Etsy-Shop live ist, trage hier einfach deinen Etsy-Link ein:
 const ETSY_UHREN_LINK = ""; // z. B. "https://dieschatzjaeger.etsy.com/listing/..."
