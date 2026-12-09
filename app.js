@@ -1,7 +1,7 @@
 // Die Schatzjäger — Flohmarkt-App v3.0 (Kostenlose App + Freischaltbare E-Book-Pakete)
-// Gültige Freischalt-Codes für das Uhren-Paket (Flohmarkt FM01-04, YouTube YT01-10, Etsy UHREN2026):
+// Gültige Freischalt-Codes für das Uhren- & Unbegrenzte Pro-Paket (14,99 €):
 const UHREN_CODES = [
-  "SCHATZ2026", "UHREN2026", "BETA2026",
+  "PRO2026", "SCHATZPRO2026", "UHREN2026", "SCHATZ2026", "BETA2026",
   "FM01-2026", "FM02-2026", "FM03-2026", "FM04-2026",
   "YT01-2026", "YT02-2026", "YT03-2026", "YT04-2026", "YT05-2026",
   "YT06-2026", "YT07-2026", "YT08-2026", "YT09-2026", "YT10-2026"
@@ -14,6 +14,7 @@ const ETSY_UHREN_LINK = ""; // z. B. "https://dieschatzjaeger.etsy.com/listing/.
 const FREE_BRAND_NAMES = ["GUB Glashütte", "Ruhla (UMF 24)", "Junghans"];
 const FREE_PUNZEN_IDS = ["585", "plaque"];
 const FREE_CHAPTER_COUNT = 2; // Kapitel 00 & 01 gratis lesbar!
+const FREE_INVENTORY_LIMIT = 5; // Erste 5 Artikel gratis, ab dem 6. Artikel unbegrenzt im 14,99 € Paket!
 
 let currentFontScale = parseFloat(localStorage.getItem("sj_font_scale") || "1");
 let currentBrandCat = "all";
@@ -93,7 +94,7 @@ function updatePaketStatusUI() {
   if (unlocked) {
     banner.className = "status-banner unlocked";
     banner.innerHTML = `<span>✅ <strong>Uhren-Vollpaket freigeschaltet!</strong> Alle 35+ Marken &amp; 10 Kapitel aktiv (Offline)</span>`;
-    ["badgeBrands", "badgeBook", "badgePunzen", "badgeCheck", "badgeCalc"].forEach((id) => {
+    ["badgeBrands", "badgeBook", "badgePunzen", "badgeCheck", "badgeCalc", "badgeInv"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.className = "tag-free";
@@ -835,13 +836,17 @@ function handleInvPhoto(event) {
 }
 
 function addInvItem() {
+  const items = getInvItems();
+  if (!isUhrenUnlocked() && items.length >= FREE_INVENTORY_LIMIT) {
+    openUnlockModal();
+    return;
+  }
   const name = document.getElementById("invName").value.trim();
   const buy = parseFloat(document.getElementById("invBuy").value) || 0;
   if (!name) {
     alert("Bitte gib einen Namen für den Artikel ein (z. B. Junghans Uhr).");
     return;
   }
-  const items = getInvItems();
   items.unshift({
     id: Date.now(),
     name,
@@ -921,7 +926,21 @@ function renderInventory() {
 
   const sumBox = document.getElementById("invSummaryBox");
   if (sumBox) {
+    const unlocked = isUhrenUnlocked();
+    const limitBanner = unlocked
+      ? ""
+      : items.length >= FREE_INVENTORY_LIMIT
+        ? renderUnlockCTA(
+            "Kostenloses Limit erreicht (5 / 5 Artikel)",
+            "Ab dem 6. Artikel kannst du unbegrenzt Fotos & Verkäufe im Vollpaket (14,99 €) speichern!"
+          )
+        : `<div class="status-banner" style="margin-bottom:10px;">
+            <span>📦 Kostenlos: <strong>${items.length} / ${FREE_INVENTORY_LIMIT} Artikel</strong> (ab dem 6. im Pro-Paket unbegrenzt)</span>
+            <button class="unlock-mini-btn" onclick="openUnlockModal()">🔓 Pro</button>
+          </div>`;
+
     sumBox.innerHTML = `
+      ${limitBanner}
       <div class="verdict-box ${netProfit >= 0 ? "verdict-green" : "verdict-red"}" style="margin:0 0 10px 0;padding:12px;">
         <div style="font-size:0.84rem;">Echter Reingewinn (nach Einkauf &amp; Standgebühr):</div>
         <h2 style="margin:4px 0 0 0;">${netProfit >= 0 ? "+" : ""}${netProfit.toFixed(2).replace(".", ",")} €</h2>
