@@ -183,11 +183,19 @@
         </span>
       </button>
 
+      <button class="menu-btn" onclick="showScreen('screenInventory')">
+        <span class="menu-icon">📦</span>
+        <span>
+          <span class="menu-title">Mein Foto-Inventar &amp; Kasse <span class="tag-free">GRATIS</span></span>
+          <span class="menu-desc">Für Verkäufer &amp; Käufer: Foto + Einkauf, als verkauft markieren &amp; Standgebühr abziehen</span>
+        </span>
+      </button>
+
       <button class="menu-btn" onclick="showScreen('screenTools')">
         <span class="menu-icon">🧰</span>
         <span>
           <span class="menu-title">Flohmarkt-Werkzeuge <span class="tag-free">GRATIS</span></span>
-          <span class="menu-desc">Gold/Silber-Grammrechner, eBay-„Verkauft“-Check &amp; Mein Kassensturz</span>
+          <span class="menu-desc">Gold/Silber-Grammrechner &amp; 1-Klick eBay-„Verkauft“-Check</span>
         </span>
       </button>
 
@@ -309,21 +317,50 @@
         <div id="metalResult"></div>
       </div>
 
-      <!-- TOOL 3: MEIN FLOHMARKT-KASSENSTURZ -->
-      <div class="card">
-        <h2 style="color:var(--gold);margin-bottom:6px;">📊 Mein Flohmarkt-Kassensturz</h2>
+      <!-- VERWEIS AUF FOTO-INVENTAR -->
+      <div class="card" style="text-align:center;">
+        <h2 style="color:var(--gold);margin-bottom:6px;">📦 Foto-Inventar &amp; Tages-Kasse</h2>
         <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
-          Trage deine heutigen Funde ein — dein Handy berechnet live Einsatz, Wert &amp; Gewinn (Offline gespeichert):
+          Fotografiere deine Artikel mit Einkaufspreis, markiere Verkäufe &amp; ziehe die Standgebühr ab!
         </p>
-        <div id="kassenSummary" style="margin-bottom:10px;"></div>
-        <input id="ksName" class="search-input" type="text" placeholder="Fundstück (z. B. GUB Spezimatic)" style="margin-bottom:8px;" />
-        <div class="price-row" style="margin-top:0;margin-bottom:8px;">
-          <input id="ksBuy" class="num-input" type="number" inputmode="decimal" placeholder="Bezahlt (€)" style="margin-bottom:0;" />
-          <input id="ksVal" class="num-input" type="number" inputmode="decimal" placeholder="Wert (€)" style="margin-bottom:0;" />
-        </div>
-        <button class="primary-btn" style="margin-top:0;" onclick="addKassenItem()">+ FUND HINZUFÜGEN</button>
-        <div id="kassenList" style="margin-top:12px;"></div>
+        <button class="primary-btn" style="margin-top:0;" onclick="showScreen('screenInventory')">📦 FOTO-INVENTAR ÖFFNEN</button>
       </div>
+    </section>
+
+    <!-- 8. MEIN FOTO-INVENTAR & VERKAUFS-KASSE (FÜR VERKÄUFER & KÄUFER) -->
+    <section id="screenInventory" class="screen">
+      <button class="back-btn" onclick="showScreen('screenHome')">← Zurück zum Hauptmenü</button>
+      <h1>📦 Mein Foto-Inventar &amp; Kasse</h1>
+      <p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">
+        Ideal für <strong>Flohmarkt-Verkäufer &amp; Schatzjäger</strong>: Fotografiere jeden Artikel mit deinem Einkaufspreis, markiere ihn beim Verkauf und sieh am Tagesende deinen <strong>echten Reingewinn nach Standgebühr</strong> (100 % offline gespeichert!).
+      </p>
+
+      <!-- LIVE BILANZ & STANDGEBÜHR -->
+      <div class="card">
+        <div id="invSummaryBox"></div>
+        <label style="font-weight:700;font-size:0.86rem;display:block;margin:10px 0 5px 0;">Standgebühr / Nebenkosten heute (€):</label>
+        <input id="invStandFee" class="num-input" type="number" inputmode="decimal" placeholder="z. B. 25" oninput="saveStandFee()" style="margin-bottom:0;" />
+      </div>
+
+      <!-- NEUEN ARTIKEL MIT FOTO ANLEGEN -->
+      <div class="card">
+        <h2 style="color:var(--gold);margin-bottom:8px;">+ Neuen Artikel speichern</h2>
+        <img id="invPhotoPreview" class="inv-photo-preview" alt="Artikel-Vorschau" />
+        <button class="sec-btn" style="margin-bottom:10px;" onclick="document.getElementById('invPhotoInput').click()">📷 ARTIKEL FOTOGRAFIEREN / BILD WÄHLEN</button>
+        <input id="invPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleInvPhoto(event)" />
+
+        <input id="invName" class="search-input" type="text" placeholder="Artikelname (z. B. Junghans Uhr, Porzellan-Vase)" style="margin-bottom:8px;" />
+        <input id="invBuy" class="num-input" type="number" inputmode="decimal" placeholder="Mein Einkaufspreis (€ — z. B. 20 oder 0 bei Eigenbesitz)" style="margin-bottom:8px;" />
+        <button class="primary-btn" style="margin-top:0;" onclick="addInvItem()">💾 IM INVENTAR SPEICHERN</button>
+      </div>
+
+      <!-- FILTER & LISTE -->
+      <div class="chips" id="invFilterChips">
+        <button class="chip active" onclick="setInvFilter('all', this)">Alle</button>
+        <button class="chip" onclick="setInvFilter('open', this)">Noch da (Offen)</button>
+        <button class="chip" onclick="setInvFilter('sold', this)">Verkauft ✓</button>
+      </div>
+      <div id="invList"></div>
     </section>
 
     <!-- 6. WO IST FLOHMARKT? (KARTE & TERMINE) -->

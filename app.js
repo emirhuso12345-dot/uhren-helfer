@@ -788,65 +788,190 @@ function calcMetalValue() {
     </div>`;
 }
 
-function getKassenItems() {
-  try { return JSON.parse(localStorage.getItem("sj_kassensturz") || "[]"); } catch { return []; }
+/* ==================== FOTO-INVENTAR & VERKAUFS-KASSE (OFFLINE) ==================== */
+let pendingInvPhoto = "";
+let currentInvFilter = "all";
+
+function getInvItems() {
+  try { return JSON.parse(localStorage.getItem("sj_inventory_v1") || "[]"); } catch { return []; }
 }
 
-function saveKassenItems(items) {
-  localStorage.setItem("sj_kassensturz", JSON.stringify(items));
-  renderKassensturz();
+function saveInvItems(items) {
+  try {
+    localStorage.setItem("sj_inventory_v1", JSON.stringify(items));
+  } catch (e) {
+    alert("Speicher fast voll — bitte lösche sehr alte verkaufte Artikel.");
+  }
+  renderInventory();
 }
 
-function addKassenItem() {
-  const name = document.getElementById("ksName").value.trim();
-  const buy = parseFloat(document.getElementById("ksBuy").value) || 0;
-  const val = parseFloat(document.getElementById("ksVal").value) || 0;
-  if (!name) { alert("Bitte gib einen Namen für das Fundstück ein."); return; }
-  const items = getKassenItems();
-  items.unshift({ id: Date.now(), name, buy, val });
-  document.getElementById("ksName").value = "";
-  document.getElementById("ksBuy").value = "";
-  document.getElementById("ksVal").value = "";
-  saveKassenItems(items);
+function saveStandFee() {
+  localStorage.setItem("sj_stand_fee", document.getElementById("invStandFee").value || "0");
+  renderInventory();
 }
 
-function removeKassenItem(id) {
-  saveKassenItems(getKassenItems().filter((x) => x.id !== id));
+function handleInvPhoto(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      // Compress to crisp 240px thumbnail (~12 KB) so 100+ items fit offline in localStorage
+      const maxDim = 240;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      pendingInvPhoto = c.toDataURL("image/jpeg", 0.68);
+      const prev = document.getElementById("invPhotoPreview");
+      prev.src = pendingInvPhoto;
+      prev.style.display = "block";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
-function clearKassensturz() {
-  if (confirm("Alle heutigen Einträge im Kassensturz löschen?")) saveKassenItems([]);
+function addInvItem() {
+  const name = document.getElementById("invName").value.trim();
+  const buy = parseFloat(document.getElementById("invBuy").value) || 0;
+  if (!name) {
+    alert("Bitte gib einen Namen für den Artikel ein (z. B. Junghans Uhr).");
+    return;
+  }
+  const items = getInvItems();
+  items.unshift({
+    id: Date.now(),
+    name,
+    buy,
+    sold: false,
+    sellPrice: 0,
+    photo: pendingInvPhoto || "./logo-round.png"
+  });
+  pendingInvPhoto = "";
+  document.getElementById("invName").value = "";
+  document.getElementById("invBuy").value = "";
+  document.getElementById("invPhotoInput").value = "";
+  const prev = document.getElementById("invPhotoPreview");
+  prev.style.display = "none";
+  prev.src = "";
+  saveInvItems(items);
 }
 
-function renderKassensturz() {
-  const items = getKassenItems();
-  const sumEl = document.getElementById("kassenSummary");
-  const listEl = document.getElementById("kassenList");
-  if (!sumEl || !listEl) return;
+function markInvSold(id) {
+  const items = getInvItems();
+  const item = items.find((x) => x.id === id);
+  if (!item) return;
+  const valStr = prompt(`Für wie viel Euro wurde „${item.name}“ verkauft?`, item.sellPrice || "");
+  if (valStr === null) return;
+  const price = parseFloat(valStr.replace(",", "."));
+  if (isNaN(price) || price < 0) {
+    alert("Bitte eine gültige Zahl in Euro eingeben.");
+    return;
+  }
+  item.sold = true;
+  item.sellPrice = price;
+  saveInvItems(items);
+}
 
-  const totalBuy = items.reduce((s, x) => s + x.buy, 0);
-  const totalVal = items.reduce((s, x) => s + x.val, 0);
-  const totalProfit = totalVal - totalBuy;
+function unmarkInvSold(id) {
+  const items = getInvItems();
+  const item = items.find((x) => x.id === id);
+  if (!item) return;
+  item.sold = false;
+  item.sellPrice = 0;
+  saveInvItems(items);
+}
 
-  sumEl.innerHTML = `
-    <div class="verdict-box ${totalProfit >= 0 ? "verdict-green" : "verdict-red"}" style="margin:0;padding:12px;">
-      <div style="font-size:0.86rem;">Einsatz: <strong>${totalBuy.toFixed(0)} €</strong> &rarr; Wert: <strong>${totalVal.toFixed(0)} €</strong></div>
-      <h2 style="margin:4px 0 0 0;">Bilanz: ${totalProfit >= 0 ? "+" : ""}${totalProfit.toFixed(0)} €</h2>
-    </div>`;
+function deleteInvItem(id) {
+  if (!confirm("Diesen Artikel wirklich aus dem Inventar löschen?")) return;
+  saveInvItems(getInvItems().filter((x) => x.id !== id));
+}
 
-  if (items.length === 0) {
-    listEl.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);text-align:center;">Noch keine Funde eingetragen.</div>`;
+function clearInventory() {
+  if (!confirm("Neuen Flohmarkt-Tag starten und das gesamte Inventar leeren?")) return;
+  localStorage.setItem("sj_stand_fee", "0");
+  document.getElementById("invStandFee").value = "";
+  saveInvItems([]);
+}
+
+function setInvFilter(f, btn) {
+  currentInvFilter = f;
+  document.querySelectorAll("#invFilterChips .chip").forEach((c) => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderInventory();
+}
+
+function renderInventory() {
+  const items = getInvItems();
+  const standFee = parseFloat(localStorage.getItem("sj_stand_fee") || "0") || 0;
+  const feeInput = document.getElementById("invStandFee");
+  if (feeInput && document.activeElement !== feeInput) {
+    feeInput.value = standFee > 0 ? standFee : "";
+  }
+
+  const soldItems = items.filter((x) => x.sold);
+  const openItems = items.filter((x) => !x.sold);
+  const totalRevenue = soldItems.reduce((s, x) => s + x.sellPrice, 0);
+  const soldBuyCost = soldItems.reduce((s, x) => s + x.buy, 0);
+  const totalAllBuy = items.reduce((s, x) => s + x.buy, 0);
+  const netProfit = totalRevenue - soldBuyCost - standFee;
+
+  const sumBox = document.getElementById("invSummaryBox");
+  if (sumBox) {
+    sumBox.innerHTML = `
+      <div class="verdict-box ${netProfit >= 0 ? "verdict-green" : "verdict-red"}" style="margin:0 0 10px 0;padding:12px;">
+        <div style="font-size:0.84rem;">Echter Reingewinn (nach Einkauf &amp; Standgebühr):</div>
+        <h2 style="margin:4px 0 0 0;">${netProfit >= 0 ? "+" : ""}${netProfit.toFixed(2).replace(".", ",")} €</h2>
+      </div>
+      <div class="inv-stats-grid">
+        <div class="inv-stat-box">Einnahmen (${soldItems.length} verkauft)<strong>${totalRevenue.toFixed(0)} €</strong></div>
+        <div class="inv-stat-box">Einkauf (verkaufte / gesamt)<strong>${soldBuyCost.toFixed(0)} € / ${totalAllBuy.toFixed(0)} €</strong></div>
+        <div class="inv-stat-box">Standgebühr / Kosten<strong>-${standFee.toFixed(0)} €</strong></div>
+        <div class="inv-stat-box">Noch im Lager (Offen)<strong>${openItems.length} Artikel</strong></div>
+      </div>`;
+  }
+
+  const listEl = document.getElementById("invList");
+  if (!listEl) return;
+
+  const filtered = items.filter((x) =>
+    currentInvFilter === "all" ? true : currentInvFilter === "sold" ? x.sold : !x.sold
+  );
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Noch keine Artikel in dieser Ansicht. Fotografiere oben dein erstes Stück!</div>`;
     return;
   }
 
-  listEl.innerHTML = items.map((x) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:var(--surface-2);border-radius:8px;margin-bottom:6px;font-size:0.86rem;">
-      <div>
-        <strong>${x.name}</strong><br/>
-        <span style="color:var(--muted);">Bezahlt: ${x.buy} € &bull; Wert: ${x.val} € &bull; <strong style="color:${x.val - x.buy >= 0 ? "var(--green-tx)" : "var(--red-tx)"};">${x.val - x.buy >= 0 ? "+" : ""}${x.val - x.buy} €</strong></span>
-      </div>
-      <button onclick="removeKassenItem(${x.id})" style="background:transparent;border:none;color:#FCA5A5;font-size:1.1rem;cursor:pointer;padding:6px;">✕</button>
-    </div>`).join("") + `<button class="sec-btn" style="margin-top:8px;padding:10px;font-size:0.82rem;" onclick="clearKassensturz()">🗑️ Kassensturz leeren</button>`;
+  listEl.innerHTML =
+    filtered
+      .map((x) => {
+        const profit = x.sellPrice - x.buy;
+        return `
+        <div class="inv-item ${x.sold ? "sold" : ""}">
+          <img class="inv-thumb" src="${x.photo}" alt="${x.name}" />
+          <div class="inv-info">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+              <strong style="font-size:0.98rem;color:var(--text);">${x.name}</strong>
+              <button onclick="deleteInvItem(${x.id})" style="background:transparent;border:none;color:#FCA5A5;font-size:1rem;cursor:pointer;padding:2px 6px;">✕</button>
+            </div>
+            <div style="font-size:0.84rem;color:var(--muted);margin:3px 0 8px 0;">
+              Einkauf: <strong>${x.buy} €</strong>
+              ${x.sold ? ` &bull; Verkauft: <strong>${x.sellPrice} €</strong> &bull; <strong style="color:${profit >= 0 ? "var(--green-tx)" : "var(--red-tx)"};">Gewinn: ${profit >= 0 ? "+" : ""}${profit} €</strong>` : ` &bull; <em>Noch offen</em>`}
+            </div>
+            ${
+              x.sold
+                ? `<button class="sec-btn" style="padding:8px;font-size:0.8rem;" onclick="unmarkInvSold(${x.id})">↩️ Wieder auf „Offen“ setzen</button>`
+                : `<button class="primary-btn" style="margin-top:0;padding:10px;font-size:0.86rem;" onclick="markInvSold(${x.id})">✅ ALS VERKAUFT MARKIEREN (€)</button>`
+            }
+          </div>
+        </div>`;
+      })
+      .join("") +
+    `<button class="sec-btn" style="margin-top:6px;padding:11px;font-size:0.84rem;" onclick="clearInventory()">🗑️ Neuen Flohmarkt-Tag starten (Liste leeren)</button>`;
 }
 
 /* ==================== INIT ==================== */
@@ -863,7 +988,7 @@ window.addEventListener("DOMContentLoaded", () => {
   refreshAllUI();
   renderTopMarkets();
   calcMetalValue();
-  renderKassensturz();
+  renderInventory();
 
   // Load saved city weather (default München)
   const savedCity = localStorage.getItem("sj_weather_city") || "48.1351,11.5820,München";

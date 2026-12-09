@@ -848,6 +848,70 @@ body.light-mode .menu-btn.hero-cam {
   margin-top: 8px;
 }
 
+/* ==================== FOTO INVENTAR & VERKAUFS-BUCH ==================== */
+.inv-item {
+  display: flex;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+
+.inv-item.sold {
+  border-color: var(--green-bd);
+  background: var(--green-bg);
+}
+
+.inv-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+  background: #0D1118;
+}
+
+.inv-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.inv-photo-preview {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--gold);
+  margin-bottom: 10px;
+  display: none;
+}
+
+.inv-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.inv-stat-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.8rem;
+}
+
+.inv-stat-box strong {
+  display: block;
+  font-size: 1.02rem;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
 .lock-err {
   color: #FCA5A5;
   font-size: 0.88rem;
