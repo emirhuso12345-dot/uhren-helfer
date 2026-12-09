@@ -566,12 +566,50 @@ function runOfflineScanMatch() {
   out.innerHTML = html;
 }
 
+/* ==================== PWA INSTALL BUTTON (ANDROID & IPHONE) ==================== */
+let deferredInstallPrompt = null;
+
+function isRunningStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const bar = document.getElementById("installBar");
+  if (bar && !isRunningStandalone()) bar.style.display = "block";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  const bar = document.getElementById("installBar");
+  if (bar) bar.style.display = "none";
+});
+
+async function triggerAppInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      document.getElementById("installBar").style.display = "none";
+    }
+    deferredInstallPrompt = null;
+  } else {
+    const hint = document.getElementById("iosInstallHint");
+    hint.style.display = hint.style.display === "none" ? "block" : "none";
+  }
+}
+
 /* ==================== INIT ==================== */
 window.addEventListener("DOMContentLoaded", () => {
   applyFontScale();
   if (localStorage.getItem("sj_theme") === "light") {
     document.body.classList.add("light-mode");
     document.getElementById("themeBtn").textContent = "🌙";
+  }
+  if (!isRunningStandalone()) {
+    const bar = document.getElementById("installBar");
+    if (bar) bar.style.display = "block";
   }
   refreshAllUI();
 

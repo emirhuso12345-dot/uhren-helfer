@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Die Schatzjäger — Flohmarkt-App &amp; Uhren-Helfer</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="./app.css" />
 </head>
 <body>
@@ -60,6 +60,18 @@
     </header>
 
     <div class="offline-bar">✓ Kostenlose App &bull; 100 % Offline auf jedem Flohmarkt</div>
+
+    <!-- APP INSTALLIEREN BANNER (ANDROID 1-KLICK + IPHONE ANLEITUNG) -->
+    <div id="installBar" style="display:none;background:#103321;border-bottom:2px solid #22C55E;padding:10px 14px;text-align:center;">
+      <button id="installBtn" onclick="triggerAppInstall()" style="width:100%;max-width:520px;background:linear-gradient(135deg,#22C55E,#15803D);color:#FFFFFF;border:none;border-radius:10px;padding:12px 14px;font-size:0.95rem;font-weight:900;cursor:pointer;">
+        📲 APP AUF HANDY INSTALLIEREN (FÜR OFFLINE-MODUS)
+      </button>
+      <div id="iosInstallHint" style="display:none;color:#E2E8F0;font-size:0.82rem;margin-top:8px;text-align:left;background:#0D1118;padding:10px;border-radius:8px;border:1px solid #22C55E;">
+        <strong>So speicherst du die App in 5 Sekunden auf deinem Handy:</strong><br/>
+        &bull; <strong>iPhone (Safari):</strong> Unten auf <strong>Teilen (□↑)</strong> tippen &rarr; <strong>„Zum Home-Bildschirm“</strong> &rarr; <strong>Hinzufügen</strong>.<br/>
+        &bull; <strong>Android (Chrome):</strong> Oben rechts auf die <strong>3 Punkte (⋮)</strong> tippen &rarr; <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm“</strong>.
+      </div>
+    </div>
 
     <!-- STARTMENÜ -->
     <main id="screenHome" class="screen active">
