@@ -2,7 +2,7 @@
 
 const UI_STRINGS = {
   de: {
-    appSub: "Flohmarkt-App • Uhren",
+    appSub: "Flohmarkt-App",
     offlineBar: "✓ Kostenlose App • 100 % Offline auf jedem Flohmarkt",
     welcomeTitle: "Willkommen bei „Die Schatzjäger“",
     welcomeSub: "Deine offizielle Flohmarkt- & Experten-App",
@@ -29,7 +29,7 @@ const UI_STRINGS = {
     mMapDesc: "Flohmärkte in deiner Nähe, Wochenend-Termine & Top-Märkte mit Route"
   },
   tr: {
-    appSub: "Bit Pazarı Uygulaması • Saatler",
+    appSub: "Bit Pazarı Uygulaması",
     offlineBar: "✓ Ücretsiz Uygulama • Her Bit Pazarında %100 İnternetsiz",
     welcomeTitle: "„Die Schatzjäger“ Hoş Geldin",
     welcomeSub: "Resmi Flohmarkt & Uzmanlık Uygulaman",
@@ -56,7 +56,7 @@ const UI_STRINGS = {
     mMapDesc: "Yakındaki bit pazarları, hafta sonu takvimi & yol tarifi"
   },
   en: {
-    appSub: "Flea Market App • Watches",
+    appSub: "Flea Market App",
     offlineBar: "✓ Free App • 100% Offline at Every Flea Market",
     welcomeTitle: "Welcome to „Die Schatzjäger“",
     welcomeSub: "Your Official Flea Market & Watch Guide App",
@@ -83,7 +83,7 @@ const UI_STRINGS = {
     mMapDesc: "Nearby flea markets, weekend dates & top DACH markets"
   },
   ro: {
-    appSub: "Aplicație Târg Vechituri • Ceasuri",
+    appSub: "Aplicație Târg Vechituri",
     offlineBar: "✓ Aplicație Gratuită • 100% Offline la Târg",
     welcomeTitle: "Bun venit la „Die Schatzjäger“",
     welcomeSub: "Aplicația ta pentru Târguri de Vechituri",
@@ -110,7 +110,7 @@ const UI_STRINGS = {
     mMapDesc: "Târguri în apropiere, program weekend & rute Google Maps"
   },
   pl: {
-    appSub: "Aplikacja Pchli Targ • Zegarki",
+    appSub: "Aplikacja Pchli Targ",
     offlineBar: "✓ Darmowa Aplikacja • 100% Offline na Targu",
     welcomeTitle: "Witamy w „Die Schatzjäger“",
     welcomeSub: "Twoja oficjalna aplikacja na pchli targ",
@@ -137,7 +137,7 @@ const UI_STRINGS = {
     mMapDesc: "Targi w okolicy, terminy weekendowe i trasy Google Maps"
   },
   ru: {
-    appSub: "Блошиный рынок • Часы",
+    appSub: "Блошиный рынок App",
     offlineBar: "✓ Бесплатное приложение • 100% Офлайн",
     welcomeTitle: "Добро пожаловать в „Die Schatzjäger“",
     welcomeSub: "Помощник для блошиного рынка",

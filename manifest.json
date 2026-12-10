@@ -1,7 +1,7 @@
 {
-  "name": "Die Schatzjäger — Uhren-Helfer",
-  "short_name": "Uhren-Helfer",
-  "description": "Dein Flohmarkt-Begleiter für Vintage- & Antike Uhren: 35+ Marken, 60-Sekunden-Check, Punzen, Gewinn-Rechner & Handbuch (Offline).",
+  "name": "Die Schatzjäger",
+  "short_name": "Die Schatzjäger",
+  "description": "Die offizielle Die Schatzjäger Flohmarkt-App für Käufer & Verkäufer: Modul 1 Uhren, 4x Kamera-Lupe, Live-Übersetzer, Foto-Inventar, Gold-Rechner, Wetter & Flohmarkt-Karte (Offline).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
