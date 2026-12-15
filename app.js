@@ -42,16 +42,26 @@ function toggleTheme() {
   document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
 }
 
+function trackEvent(path, title) {
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: path, title: title || path, event: true });
+    }
+  } catch (e) {}
+}
+
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (id !== "screenHome") trackEvent("/app/" + id, id);
 }
 
 /* ==================== FREEMIUM UNLOCK MODAL ==================== */
 function openUnlockModal() {
   document.getElementById("lockErr").textContent = "";
   document.getElementById("unlockModal").classList.remove("hidden");
+  trackEvent("/action/unlock-modal", "Freischalten geoeffnet");
 }
 
 function closeUnlockModal() {
@@ -59,6 +69,7 @@ function closeUnlockModal() {
 }
 
 function openBuyInfo() {
+  trackEvent("/action/buy-click-1499", "Kaufen 14,99 geklickt");
   if (ETSY_UHREN_LINK) {
     window.open(ETSY_UHREN_LINK, "_blank");
   } else {
@@ -71,6 +82,7 @@ function unlockUhrenPaket() {
   const input = document.getElementById("accessInput").value.trim().toUpperCase();
   if (UHREN_CODES.includes(input)) {
     localStorage.setItem("sj_uhren_unlocked", "true");
+    trackEvent("/action/pro-unlocked", "PRO freigeschaltet");
     closeUnlockModal();
     refreshAllUI();
     alert("🎉 Herzlichen Glückwunsch! Das komplette Uhren-Paket (35+ Marken, 10 Kapitel, Check, Punzen & Rechner) ist jetzt dauerhaft offline freigeschaltet!");
@@ -595,6 +607,7 @@ window.addEventListener("appinstalled", () => {
 });
 
 async function triggerAppInstall() {
+  trackEvent("/action/install-click", "App installieren geklickt");
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     const choice = await deferredInstallPrompt.userChoice;
